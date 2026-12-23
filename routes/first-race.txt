@@ -1,4 +1,4 @@
-# From power-on with an empty memory card to Career Mode (NTSC frames)
+# From power-on with an empty memory card into the first Career race (NTSC frames)
 1500:start:8    # skip the legal screens
 2100:start:8    # skip a movie
 2600:cross:8
@@ -12,3 +12,5 @@
 4440:left:8     # are you sure: Yes
 4465:cross:8
 4800:cross:8    # Career Mode
+5815:start:8    # skip the race introduction
+6625:cross:350  # accelerate

@@ -1,6 +1,6 @@
 # Development status
 
-## 2026-12-23 · Boots to the title screen
+## 2026-12-24 · First Career race driven to the finish, and lost
 
 **Disc.** The image examined is labelled PAL with two languages. By contents
 it is a repacked US release: `SLUS_214.49`, v1.01, NTSC, 858,720 sectors,
@@ -26,13 +26,33 @@ image SHA-256 `8b2e207f322c85b0425e35ee6781c38d6ab30b1f28e3205e65f2181d9c5cce3a`
 units. No rejected seeds and no unsupported-instruction stops. No extra seeds
 have been needed so far.
 
-**Seen in captures** (Ubuntu 24.04, software renderer, VU interpreter):
-logo, legal screens, Bandai Namco and Eutechnyx movies, memory card check,
-loading screen, title screen with "Press Start". No dispatch misses.
-[Boot samples](../tests/boot-ntsc.sha256) cover the first 600 frames
-(2,949,135,387 cycles) of one run.
+**Seen in captures** (Ubuntu 24.04, no dispatch misses in any run):
 
-**Not seen yet:** menus, profile, any race. Sound has not been checked.
+- *Power-on to the race without interruption*, software renderer:
+  [routes/first-race.txt](../routes/first-race.txt) creates and saves the
+  profile PLAYER, enters Career Mode, skips the introduction and drives for
+  6.5 s. 6,980 frames, 34,308,194,568 cycles.
+- *First Career race to the finish*, Vulkan renderer, resumed from a state
+  saved during loading: "Aqualine Mission" against Hanzo, accelerator held and
+  no steering. Finished 2nd in 39.29 s. The game shows FAIL and offers
+  Retry Event, so **the race is completed but not won**.
+- Steering, braking to a stop and reverse respond in a separate run. The
+  "Wrong Way" warning appears.
+- Two runs of the same 360 race frames from one saved state gave identical
+  pictures.
+- After a restart with a copy of the same memory card, Load Profile lists
+  PLAYER.
+- [Boot samples](../tests/boot-ntsc.sha256) cover the first 600 frames
+  (2,949,135,387 cycles) of one run.
+
+**Sound.** The guest writes sound during the race (mean -16.3 dB, peak
+-0.8 dB over 47.5 s). Only levels were measured. Nobody has listened to it.
+
+**Possible defect.** While the introduction shows subtitles, a faint grey
+strip is visible below the letterboxed picture. Not compared with the original.
+
+**Speed.** Not measured. `tools/perf.py` prepares three timed runs of the
+race; its figures count only on a machine that does nothing else.
 
 Reported by others, not verified here:
 

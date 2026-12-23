@@ -5,8 +5,11 @@ Checked items refer to runs described in STATUS.md.
 - [x] Disc edition identified by contents
 - [ ] Contents compared with an original US image
 - [x] Translation without unsupported instructions
-- [ ] Boot, title screen, profile creation and reload from the memory card
-- [ ] First Career race: driving, finish, result saved
+- [x] Boot, title screen, profile creation and saving
+- [ ] Saved profile opened after a restart
+- [x] First Career race driven to the finish (lost, 2nd)
+- [ ] First Career race won and the result saved
+- [ ] A part bought or tuned, and kept after a restart
 - [ ] Music, engine, effects and speech in the race
 - [ ] Movies with sound
 - [ ] Classic pad, racing triggers, wheel
