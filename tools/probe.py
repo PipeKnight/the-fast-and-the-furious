@@ -50,7 +50,7 @@ def main():
     parser.add_argument("--axis", action="append", default=[])
     parser.add_argument("--route", type=Path, help="text file with one press per line; # starts a comment")
     parser.add_argument("--resume", type=Path, help="continue from a saved state")
-    parser.add_argument("--save", type=int, help="save checkpoint.state at this frame")
+    parser.add_argument("--save", type=int, help="save checkpoint.state at this frame, before --frames")
     parser.add_argument("--card", type=Path, help="start from a copy of this memory card")
     parser.add_argument("--new-card", action="store_true", help="give the game an empty memory card")
     parser.add_argument("--gpu", action="store_true", help="draw on the GPU instead of the reference renderer")
@@ -60,6 +60,8 @@ def main():
     parser.add_argument("--reference", type=Path)
     parser.add_argument("--timeout", type=int, default=3000)
     args = parser.parse_args()
+    if args.save and args.save >= args.frames:
+        parser.error("Save a state at least one frame before the end")
     work = args.work.resolve()
     image = args.disc.resolve(strict=True)
     program, _ = disc.boot_program(disc.Iso(image))

@@ -66,6 +66,29 @@ def boot_program(iso):
     return match[1].replace("\\", "/").upper(), config
 
 
+def game_program(iso, language="english"):
+    """Return the edition, the file that holds the game itself, and its bytes.
+
+    A repacked US disc starts with a small language menu and keeps two copies
+    of the game program beside it. They differ only in the index file they
+    open: EDFILES.DAT for English, CDFILES.DAT for Russian. The Russian copy is
+    byte for byte the program of the original US disc.
+    """
+    boot, _ = boot_program(iso)
+    copies = {"english": "NORG_ENG.00", "russian": "NORG_RUS.00"}
+    if all(name in iso.files for name in copies.values()):
+        name = copies[language]
+    elif language == "english":
+        name = boot
+    else:
+        raise ValueError(f"This disc has no {language} program")
+    data = iso.get(name)
+    check_elf(data)
+    if b"DFILES.DAT;1" not in data:
+        raise ValueError(f"{name} is not The Fast and the Furious game program (custom loader?)")
+    return boot, name, data
+
+
 def check_elf(data):
     if data[:7] != b"\x7fELF\1\1\1" or struct.unpack_from("<HH", data, 16) != (2, 8):
         raise ValueError("The boot program is not a little-endian MIPS executable")
@@ -75,6 +98,8 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("image", type=Path)
     parser.add_argument("--extract", type=Path, help="write the boot program and dependency hashes here")
+    parser.add_argument("--language", choices=("english", "russian"), default="english",
+                        help="which program of a repacked English/Russian disc to use")
     parser.add_argument("--list", action="store_true", help="print every file with its size")
     args = parser.parse_args()
     iso = Iso(args.image)
@@ -94,6 +119,8 @@ def main():
     if args.extract:
         if name not in EDITIONS:
             raise ValueError(f"Unsupported edition: {name}")
+        _, source, program = game_program(iso, args.language)
+        print(f"game program {source}: SHA-256 {hashlib.sha256(program).hexdigest()}")
         args.extract.mkdir(parents=True, exist_ok=True)
         modules = {n: hashlib.sha256(iso.get(n)).hexdigest()
                    for n in sorted(iso.files) if n.endswith((".IRX", ".IMG", ".ELF"))}

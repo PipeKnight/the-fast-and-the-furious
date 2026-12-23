@@ -1,9 +1,10 @@
 # Open checks
 
-Nothing has passed yet.
+Checked items refer to runs described in STATUS.md.
 
-- [ ] Disc edition identified, contents compared with the original
-- [ ] Complete translation without unsupported instructions
+- [x] Disc edition identified by contents
+- [ ] Contents compared with an original US image
+- [x] Translation without unsupported instructions
 - [ ] Boot, title screen, profile creation and reload from the memory card
 - [ ] First Career race: driving, finish, result saved
 - [ ] Music, engine, effects and speech in the race

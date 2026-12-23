@@ -1,8 +1,8 @@
 # The Fast and the Furious — static recompilation
 
 Early development of an unofficial port of The Fast and the Furious for
-PlayStation 2 (Eutechnyx, 2006). There is no download and nothing is
-playable yet. See [what has been observed](docs/STATUS.md) and
+PlayStation 2 (Eutechnyx, 2006). There is no download, and it only
+reaches the title screen so far. See [what has been observed](docs/STATUS.md) and
 [open checks](docs/ACCEPTANCE.md).
 
 You need your own disc image. The game's program is translated to C++ on your
