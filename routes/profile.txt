@@ -1,0 +1,14 @@
+# From power-on with an empty memory card to Career Mode (NTSC frames)
+1500:start:8    # skip the legal screens
+2100:start:8    # skip a movie
+2600:cross:8
+3200:start:8    # title
+3420:start:8
+3910:cross:8    # New Profile
+4085:cross:8    # Enter: keep the name PLAYER
+4190:cross:8    # autosave notice
+4360:left:8     # format the card: Yes
+4390:cross:8
+4440:left:8     # are you sure: Yes
+4465:cross:8
+4800:cross:8    # Career Mode
