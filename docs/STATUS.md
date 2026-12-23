@@ -40,8 +40,9 @@ have been needed so far.
   "Wrong Way" warning appears.
 - Two runs of the same 360 race frames from one saved state gave identical
   pictures.
-- After a restart with a copy of the same memory card, Load Profile lists
-  PLAYER.
+- After a restart with a copy of the same memory card, Load Profile lists and
+  opens PLAYER ("Load Successful") and leads to the main menu:
+  [routes/load-profile.txt](../routes/load-profile.txt).
 - [Boot samples](../tests/boot-ntsc.sha256) cover the first 600 frames
   (2,949,135,387 cycles) of one run.
 

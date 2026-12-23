@@ -1,0 +1,8 @@
+# From power-on to Career Mode in the menu, with a card that holds one profile (NTSC frames)
+1500:start:8    # skip the legal screens
+2100:start:8    # skip a movie
+2600:cross:8
+3200:start:8    # title
+3420:start:8
+3910:cross:8    # Load Profile
+4520:cross:8    # the first profile
