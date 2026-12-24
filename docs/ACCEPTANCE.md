@@ -7,8 +7,8 @@ Checked items refer to runs described in STATUS.md.
 - [x] Translation without unsupported instructions
 - [x] Boot, title screen, profile creation and saving
 - [x] Saved profile opened after a restart
-- [x] First Career race driven to the finish (lost, 2nd)
-- [ ] First Career race won and the result saved
+- [x] First Career race won
+- [ ] Its result still there after a restart
 - [ ] A part bought or tuned, and kept after a restart
 - [ ] Music, engine, effects and speech in the race
 - [ ] Movies with sound

@@ -1,6 +1,6 @@
 # Development status
 
-## 2026-12-24 · First Career race driven to the finish, and lost
+## 2026-12-24 · First Career race won and saved
 
 **Disc.** The image examined is labelled PAL with two languages. By contents
 it is a repacked US release: `SLUS_214.49`, v1.01, NTSC, 858,720 sectors,
@@ -35,7 +35,13 @@ have been needed so far.
 - *First Career race to the finish*, Vulkan renderer, resumed from a state
   saved during loading: "Aqualine Mission" against Hanzo, accelerator held and
   no steering. Finished 2nd in 39.29 s. The game shows FAIL and offers
-  Retry Event, so **the race is completed but not won**.
+  Retry Event.
+- *First Career race won*, software renderer, resumed from the same state:
+  the same input plus nitrous three times and a short right tap before the
+  toll gate. Rank 1 in 31.30 s, SUCCESS, $6,000 awarded ($18,000 in total),
+  then the game saves to the card. The run was made in resumed parts:
+  [routes/first-race-win.txt](../routes/first-race-win.txt) lists its presses
+  and has not been run in one piece from power-on yet.
 - Steering, braking to a stop and reverse respond in a separate run. The
   "Wrong Way" warning appears.
 - Two runs of the same 360 race frames from one saved state gave identical
