@@ -79,3 +79,4 @@ upstream-shape-append.patch
 upstream-packed-triplets.patch
 upstream-decode-rows.patch
 upstream-defer-copies.patch
+upstream-timer-wait.patch
