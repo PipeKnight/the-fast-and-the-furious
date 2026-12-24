@@ -8,8 +8,8 @@ Checked items refer to runs described in STATUS.md.
 - [x] Boot, title screen, profile creation and saving
 - [x] Saved profile opened after a restart
 - [x] First Career race won
-- [ ] Its result still there after a restart
-- [ ] A part bought or tuned, and kept after a restart
+- [x] Its result still there after a restart
+- [x] A part bought, and kept after a restart
 - [ ] Music, engine, effects and speech in the race
 - [ ] Movies with sound
 - [ ] Classic pad, racing triggers, wheel

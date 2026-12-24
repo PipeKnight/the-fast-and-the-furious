@@ -1,6 +1,6 @@
 # Development status
 
-## 2026-12-24 · First Career race won and saved
+## 2026-12-24 · Career win, car and part kept after a restart
 
 **Disc.** The image examined is labelled PAL with two languages. By contents
 it is a repacked US release: `SLUS_214.49`, v1.01, NTSC, 858,720 sectors,
@@ -42,6 +42,11 @@ have been needed so far.
   then the game saves to the card. The run was made in resumed parts:
   [routes/first-race-win.txt](../routes/first-race-win.txt) lists its presses
   and has not been run in one piece from power-on yet.
+- *After the win*, same method: the dealership sells the '86 Levin ($8,040)
+  and the tune shop a Level 1 nitrous kit ($650, "Already Fitted" afterwards,
+  $9,310 left). The game saves after both.
+- *Restart with that card*: Career Mode goes on after the won race, not with
+  it. The Levin is on the start line and shows the nitrous gauge.
 - Steering, braking to a stop and reverse respond in a separate run. The
   "Wrong Way" warning appears.
 - Two runs of the same 360 race frames from one saved state gave identical
@@ -59,7 +64,8 @@ have been needed so far.
 strip is visible below the letterboxed picture. Not compared with the original.
 
 **Speed.** Not measured. `tools/perf.py` prepares three timed runs of the
-race; its figures count only on a machine that does nothing else.
+race; its figures count only on a machine that does nothing else. Its default
+range starts on the loading screen, which is fast and raises the average.
 
 Reported by others, not verified here:
 
