@@ -65,8 +65,8 @@ game from the disc image, played the first race unseen and left 95 vector
 programs ready (408 MB, 22 minutes on a busy machine with four compile jobs).
 A second setup reused the build, a direct start ran 120 frames in a window on
 a virtual screen, and a changed file was noticed. The packaged runtime also
-passed its check without game data. No setup has been run on Windows or macOS,
-with the original disc, or by a player.
+passed its check without game data. No setup has been run on a real Windows PC
+or on macOS, with the original disc, or by a player.
 
 **Packages.** [Run 51638108911](https://github.com/PipeKnight/the-fast-and-the-furious/actions/runs/51638108911)
 (24 December, `15ca9c9`) built the Windows, Linux and macOS packages, started
@@ -113,6 +113,17 @@ right after loading have not been measured.
   garage, and no dark area was lit up before or after. Two million sums equal
   the exact model with SSE2, SSE4.1 and AVX2. Compiled and interpreted
   programs left the same pictures, sound and state.
+
+**Windows package under Wine.** With the packaged Python, Clang, CMake and
+Ninja for Windows, the package contents built the game from the real disc in 25
+minutes on four shared cores: 218 units, 95 vector programs. The unseen race
+stopped after 9,700 pictures at the same clock cycle as on Linux
+(47,677,553,133). A later start used the finished build and drew 120 frames in
+a window through SDL. Wine lacks `curl.exe` and a real PowerShell, so the tools
+and three libraries had been put in place before, with their checksums
+verified. The EXE itself needs .NET and was not started there.
+
+**Launcher profile.** See [LAUNCHER.md](LAUNCHER.md).
 
 Reported by others, not verified here:
 

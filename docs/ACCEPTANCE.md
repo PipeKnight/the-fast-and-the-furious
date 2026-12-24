@@ -16,7 +16,9 @@ Checked items refer to runs described in STATUS.md.
 - [x] First Career race at 1x and 2x measured on an idle machine
 - [ ] 60 FPS on two weak cores; how long the slowdown after loading lasts
 - [x] Setup from the package contents on Linux
-- [ ] Setup on Windows and macOS; setup with an original US disc
+- [x] Setup from the package contents with the Windows tools under Wine
+- [ ] Setup on a real Windows PC and on macOS; setup with an original US disc
 - [x] Windows, Linux and macOS packages built and checked without game data
 - [ ] [Test by hand](HAND-TEST.md)
+- [x] The launcher profile's own commands, with every setting, on Linux
 - [ ] RecompLauncher score of at least 5 of 6 on a published version

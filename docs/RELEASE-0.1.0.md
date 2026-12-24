@@ -33,6 +33,7 @@ I tested with scripted button presses on Linux, without a screen:
 - After a restart the profile loads and Career Mode goes on after the won race.
 - I bought a car and a nitrous kit. Both were still there after a restart.
 - I built the game from the contents of the Linux package and started it again without building anything.
+- I did the same with the contents of the Windows package under Wine, which runs Windows programs on Linux. The unseen race took exactly the same course as on Linux. I had put the build tools in place by hand and started the setup without the EXE, so the EXE's own window and downloads are not part of this test.
 
 ### Known limits
 
