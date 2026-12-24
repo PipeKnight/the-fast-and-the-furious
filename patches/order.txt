@@ -95,3 +95,4 @@ vu1-processor-cleanup.patch
 vu1-add-immediate-guard.patch
 quick-load-version-notice.patch
 test-skip-draw.patch
+host-uploads.patch
