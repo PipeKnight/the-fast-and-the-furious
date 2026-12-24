@@ -3,12 +3,14 @@ import argparse
 import os
 from pathlib import Path
 import plistlib
+import re
 import shutil
 import struct
 import subprocess
 import sys
 import tarfile
 import tempfile
+import time
 import zipfile
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))  # the portable Python does not add it
@@ -16,7 +18,11 @@ import backend
 from build import ROOT, run
 from desktop import ROUTES, TITLE, digest
 
-VERSION = "0.1.0-dev"
+NEXT = "0.1.0"  # the only place that names the version
+# A release build asks for this version by name (RELEASE_VERSION, set by a manual start of the workflow). Every other build says -dev.
+VERSION = NEXT if os.environ.get("RELEASE_VERSION") else NEXT + "-dev"
+if os.environ.get("RELEASE_VERSION") not in (None, "", NEXT):
+    raise SystemExit(f"This source is version {NEXT}, not {os.environ['RELEASE_VERSION']}: change NEXT in tools/package.py first")
 NAME = "FastFurious"
 APP_ID = "io.github.PipeKnight.FastFurious"
 PROFILE = ROOT / "recomplauncher.json"
@@ -27,6 +33,13 @@ TOOLS = ("tools/backend.py", "tools/build.py", "tools/desktop.py", "tools/disc.p
 def text(path):
     """A text input with the same bytes on every system, whatever line endings the checkout has."""
     return path.read_bytes().replace(b"\r\n", b"\n")
+
+
+def stamped(name):
+    """A packaging file with the version filled in."""
+    kind = "development" if VERSION.endswith("-dev") else "stable"
+    values = {"VERSION": VERSION, "NUMBER": NEXT, "DATE": time.strftime("%Y-%m-%d", time.gmtime()), "KIND": kind}
+    return re.sub(r"@(VERSION|NUMBER|DATE|KIND)@", lambda m: values[m[1]], text(PACKAGING / name).decode()).encode()
 
 
 def portable_installer(source):
@@ -109,8 +122,9 @@ def windows(stage, app, output):
                 archive.write(file, file.relative_to(app / "support"))
     compiler = Path(os.environ["SystemRoot"]) / "Microsoft.NET/Framework64/v4.0.30319/csc.exe"
     program = output / f"{NAME}-Windows-x64.exe"
+    (stage / "Launcher.cs").write_bytes(stamped("Launcher.cs"))
     run(compiler, "/nologo", "/target:exe", "/platform:x64", "/optimize+", "/r:System.Windows.Forms.dll", "/r:System.IO.Compression.dll",
-        "/r:System.IO.Compression.FileSystem.dll", f"/win32icon:{PACKAGING / 'icon.ico'}", f"/resource:{payload},Support", f"/out:{program}", PACKAGING / "Launcher.cs")
+        "/r:System.IO.Compression.FileSystem.dll", f"/win32icon:{PACKAGING / 'icon.ico'}", f"/resource:{payload},Support", f"/out:{program}", stage / "Launcher.cs")
     bundle = output / f"{NAME}-Easy-Setup-Windows-x64.zip"
     with zipfile.ZipFile(bundle, "w", compression=zipfile.ZIP_DEFLATED) as archive:
         archive.write(program, program.name)
@@ -133,6 +147,7 @@ def windows(stage, app, output):
 def linux(stage, app, output, cache):
     (app / "AppRun").write_bytes(text(PACKAGING / "AppRun"))
     (app / "AppRun").chmod(0o755)
+    (app / PROFILE.name).write_bytes(text(PROFILE))  # RecompLauncher reads it here, in the AppImage and in the tarball
     entry = app / f"usr/share/applications/{APP_ID}.desktop"
     entry.parent.mkdir(parents=True)
     entry.write_text(f"[Desktop Entry]\nType=Application\nName={TITLE} Recomp\nExec=AppRun\nIcon=the-fast-and-the-furious\n"
@@ -141,7 +156,7 @@ def linux(stage, app, output, cache):
     run("rsvg-convert", "-w", "256", "-h", "256", PACKAGING / "icon.svg", "-o", app / "the-fast-and-the-furious.png")
     (app / ".DirIcon").symlink_to("the-fast-and-the-furious.png")
     (app / "usr/share/metainfo").mkdir(parents=True)
-    (app / f"usr/share/metainfo/{APP_ID}.appdata.xml").write_bytes(text(PACKAGING / "appdata.xml"))
+    (app / f"usr/share/metainfo/{APP_ID}.appdata.xml").write_bytes(stamped("appdata.xml"))
     source = "https://github.com/AppImage/"
     tool = backend.fetch(cache, "appimagetool", source + "appimagetool/releases/download/continuous/appimagetool-x86_64.AppImage",
                          "e8c1169c4af66c3184d7ee110713d4be04befe671fa358e2c1591ee840553b03")
@@ -170,7 +185,7 @@ def macos(stage, app, output):
     run("iconutil", "-c", "iconset", "-o", stage / "check.iconset", contents / "Resources/icon.icns")  # Apple's own reader accepts it
     (contents / "Info.plist").write_bytes(plistlib.dumps({
         "CFBundleName": f"{TITLE} Recomp", "CFBundleExecutable": NAME, "CFBundleIconFile": "icon", "CFBundleIdentifier": "io.github.pipeknight.the-fast-and-the-furious",
-        "CFBundlePackageType": "APPL", "CFBundleShortVersionString": VERSION.split("-")[0], "CFBundleVersion": "1",
+        "CFBundlePackageType": "APPL", "CFBundleShortVersionString": NEXT, "CFBundleVersion": "1",
         "LSMinimumSystemVersion": "15.0"}))
     run("codesign", "--force", "--sign", "-", contents.parent)
     run("codesign", "--verify", "--strict", contents.parent)

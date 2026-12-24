@@ -4,38 +4,49 @@ An independent port of *The Fast and the Furious* (Eutechnyx, 2006) for
 PlayStation 2. It translates the game on your computer from your own disc and
 runs it in a window. It works with the US disc, `SLUS-21449`.
 
-**There is no release and no download yet.** In automated tests on Linux the
-first Career race was won, its result saved and a part bought. Nobody has
-played it by hand, and Windows and macOS are untested. See
+**Early version, not yet played by hand.** In automated tests on Linux the
+first Career race was won from power-on, its result saved, and a car and a part
+bought. Nobody has judged the picture on a screen, the sound or a controller
+yet, or tried a real Windows PC or Mac. See
 [what has been observed](docs/STATUS.md) and [open checks](docs/ACCEPTANCE.md).
 
-No game data is included. You need an `.iso` image of your own disc. The tests
-used a repacked US disc whose English program differs from the original one in
-two bytes, the names of a file it opens. The setup accepts both programs; the
-original disc itself has not been tested.
+No game data is included. You need an `.iso` image of your own disc. Only a
+repacked US disc was available for the tests. Its English program differs from
+the original one in two bytes, the names of a file it opens. The setup accepts
+both programs; the original disc itself has not been tried.
 
-## Playing
+## Download
 
-This is how it will work once there are packages.
+Versions are on the [releases page](https://github.com/PipeKnight/the-fast-and-the-furious/releases).
+If it is empty, the first version is not out yet.
 
 | System | File | Needed first |
 | --- | --- | --- |
-| Windows x64 | `FastFurious-Windows-x64.exe`, or the Easy Setup ZIP for RecompLauncher | nothing; the first start downloads the build tools |
+| Windows x64 | `FastFurious-Windows-x64.exe`, or the Easy Setup ZIP for RecompLauncher | nothing; the first start downloads the build tools, about 260 MB |
 | Linux x64 | `FastFurious-Linux-x64.AppImage` or `.tar.gz` | Python 3.10+, Clang, CMake, Ninja, curl, SDL2 development files |
-| macOS 15, Apple Silicon | `FastFurious-macOS-arm64.dmg` | the same, for example `brew install cmake ninja sdl2` and Xcode's command line tools |
+| macOS 15 or later, Apple Silicon | `FastFurious-macOS-arm64.dmg` | the same, for example `brew install cmake ninja sdl2` and Xcode's command line tools |
 
-Start it and choose your disc image. The first start builds the game and plays
-the first race unseen, so that less has to be compiled while you play. Later
-starts go straight to the game. Memory card, keys, quick saves and logs are
-kept in the data folder: `%LOCALAPPDATA%\FastFuriousRecomp`,
-`~/.local/share/FastFuriousRecomp` or
-`~/Library/Application Support/FastFuriousRecomp`.
+## Playing
+
+Start the program and choose your disc image. The first start builds the game
+and plays the first race unseen, so that less has to be compiled while you
+play. That took 22 minutes on four busy processor cores. Later starts go
+straight to the game.
 
 - **F1**, or Select and Start together, opens the menu: quick saves, picture,
   resolution, keys, quit.
 - `--controls racing-triggers` puts accelerator and brake on the triggers and
   leaves the buttons free.
 - `--help` lists every option.
+
+Memory card, keys, quick saves and logs are kept in the data folder:
+`%LOCALAPPDATA%\FastFuriousRecomp`, `~/.local/share/FastFuriousRecomp` or
+`~/Library/Application Support/FastFuriousRecomp`.
+
+**Speed.** The game needs 60 pictures a second. With eight slow processor cores
+(efficiency cores of an i5-13500) and a strong graphics card the first race
+reached 80 at 1x and 63 at 2x. With only two of them it reached 54 at 1x, so
+it ran about 10 % too slowly. Weak graphics cards have not been measured.
 
 ## Developing (Linux)
 

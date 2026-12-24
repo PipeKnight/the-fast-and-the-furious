@@ -10,12 +10,12 @@
     "check": {"iso9660": "ARCHIVE.AR", "ids": ["SLUS-21449"]}
   }],
   "prepare": {
-    "program": ["FastFurious-Windows-x64.exe", "FastFurious-Linux-x64.AppImage", "FastFurious.app"],
+    "program": ["FastFurious-Windows-x64.exe", "FastFurious-Linux-x64.AppImage", "AppRun", "FastFurious.app"],
     "args": ["--prepare", "--disc", "{input:game}", "--data-dir", "{data}", "--setup-dir", "{data}/cache/setup"],
     "label": "Compile the game from your disc and prepare its vector programs"
   },
   "start": {
-    "program": ["FastFurious-Windows-x64.exe", "FastFurious-Linux-x64.AppImage", "FastFurious.app"],
+    "program": ["FastFurious-Windows-x64.exe", "FastFurious-Linux-x64.AppImage", "AppRun", "FastFurious.app"],
     "args": ["--direct", "--disc", "{input:game}", "--data-dir", "{data}", "--setup-dir", "{data}/cache/setup"]
   },
   "settings": [

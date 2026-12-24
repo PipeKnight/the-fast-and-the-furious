@@ -1,6 +1,7 @@
 """Checks of the disc reader and the player's options with made-up images. No game data."""
 import json
 import os
+import re
 from pathlib import Path
 import subprocess
 import sys
@@ -71,10 +72,20 @@ class Player(unittest.TestCase):
                 self.assertEqual(result.returncode, 0, result.stderr)
         self.assertEqual(icons, [(ROOT / f"packaging/icon.{kind}").stat().st_mtime_ns for kind in ("ico", "icns")])
 
-    def test_versions_agree(self):
-        version = next(line.split('"')[1] for line in (ROOT / "tools/package.py").read_text(encoding="utf-8").splitlines() if line.startswith("VERSION"))
-        self.assertIn(f'AssemblyInformationalVersion("{version}")', (ROOT / "packaging/Launcher.cs").read_text(encoding="utf-8"))
-        self.assertIn(f'release version="{version.split("-")[0]}"', (ROOT / "packaging/appdata.xml").read_text(encoding="utf-8"))
+    def test_the_version_stands_in_one_place(self):
+        import package
+        for name in ("Launcher.cs", "appdata.xml"):
+            source, result = (ROOT / "packaging" / name).read_text(encoding="utf-8"), package.stamped(name).decode()
+            self.assertTrue("@NUMBER@" in source and package.NEXT not in source, f"{name} has a version of its own")
+            self.assertFalse(re.findall("@[A-Z]+@", result), name)
+        self.assertTrue((ROOT / f"docs/RELEASE-{package.NEXT}.md").is_file())
+
+        def version(wanted):
+            code = "import sys; sys.path.insert(0, 'tools'); import package; print(package.VERSION)"
+            return subprocess.run([sys.executable, "-B", "-c", code], cwd=ROOT, env=dict(os.environ, RELEASE_VERSION=wanted), capture_output=True, text=True)
+        self.assertEqual(version("").stdout.strip(), package.NEXT + "-dev")
+        self.assertEqual(version(package.NEXT).stdout.strip(), package.NEXT)
+        self.assertNotEqual(version("9.9.9").returncode, 0)
 
 
 if __name__ == "__main__":
