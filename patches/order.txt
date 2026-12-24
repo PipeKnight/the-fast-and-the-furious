@@ -69,4 +69,5 @@ sdl-copy-ring.patch
 spu2-reverb-state.patch
 quick-audio.patch
 held-textures.patch
+live-sse41.patch
 no-sdl-picture.patch
