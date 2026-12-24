@@ -74,3 +74,4 @@ no-sdl-picture.patch
 vif-in-place.patch
 load-pads.patch
 state-version-message.patch
+upstream-tile-spans.patch
