@@ -1,4 +1,5 @@
 # From power-on with an empty memory card to the saved result of the first Career race (NTSC frames)
+# Wins with tools/probe.py --rtc 1798132891. The game takes its random numbers from the clock: at other clocks the same presses can lose.
 1500:start:8    # skip the legal screens
 2100:start:8    # skip a movie
 2600:cross:8

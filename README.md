@@ -17,8 +17,7 @@ both programs; the original disc itself has not been tried.
 
 ## Download
 
-Versions are on the [releases page](https://github.com/PipeKnight/the-fast-and-the-furious/releases).
-If it is empty, the first version is not out yet.
+[Version 0.1.0](https://github.com/PipeKnight/the-fast-and-the-furious/releases/tag/v0.1.0) came out on 25 December 2026.
 
 | System | File | Needed first |
 | --- | --- | --- |

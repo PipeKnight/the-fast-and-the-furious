@@ -59,6 +59,7 @@ def main():
     parser.add_argument("--env", action="append", default=[], metavar="NAME=VALUE")
     parser.add_argument("--reference", type=Path)
     parser.add_argument("--runner", type=lambda p: Path(p).resolve(strict=True), help="another build of ps2run")
+    parser.add_argument("--rtc", type=int, default=1798070400, help="the console's clock at power-on, in seconds since 1970; the game takes its random numbers from it")
     parser.add_argument("--timeout", type=int, default=3000)
     args = parser.parse_args()
     if args.save and args.save >= args.frames:
@@ -102,6 +103,7 @@ def main():
         if args.card:
             shutil.copyfile(args.card, folder / "card.ps2")
         command += ["--memcard", "card.ps2"]
+    command += ["--rtc", str(args.rtc)]
     with (folder / "boot.log").open("wb") as log:
         code = subprocess.run(command, cwd=folder, env=env, stdout=log, stderr=subprocess.STDOUT,
                               timeout=args.timeout).returncode

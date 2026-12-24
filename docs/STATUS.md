@@ -43,7 +43,13 @@ have been needed so far.
   [routes/first-race-win.txt](../routes/first-race-win.txt) lists its presses.
   The whole route also ran in one piece from power-on with a blank card:
   "Success", rank 1, 00:30:80, $18,000 in total, saved. After a restart with
-  that card the profile loads up to the main menu.
+  that card the profile loads up to the main menu. A build of the 0.1.0 sources
+  repeated this at the same clock cycle (51,118,197,375).
+- *The race depends on the console's clock.* The game takes random numbers from
+  it: the hint on the loading screen, the introduction and the race differ.
+  With the same presses, `--rtc 1798132891` wins and `1798070400` and
+  `1798133011` lose. At one clock two runs gave the same 192 pictures, memory
+  card and state. `tools/probe.py` therefore sets the clock.
 - *After the win*, same method: the dealership sells the '86 Levin ($8,040)
   and the tune shop a Level 1 nitrous kit ($650, "Already Fitted" afterwards,
   $9,310 left). The game saves after both.
@@ -124,6 +130,15 @@ and three libraries had been put in place before, with their checksums
 verified. The EXE itself needs .NET and was not started there.
 
 **Launcher profile.** See [LAUNCHER.md](LAUNCHER.md).
+
+**Release 0.1.0** (`d3c446f`, 25 December). The published AppImage was tested
+on Linux with the real disc and an empty data folder: checksums, runtime
+sources equal to the commit, a wrong file refused, the setup in 20 minutes on
+four shared cores, a start with every choice of the launcher profile, and the
+card of the won race read where the profile says.
+`host-uploads.patch` was compared in the first race: normal and with the change
+forced after 200 uploads, 17 pictures, sound and final state were equal. The
+driver fault it works around has not been seen in this game.
 
 Reported by others, not verified here:
 
