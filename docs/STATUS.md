@@ -64,21 +64,23 @@ have been needed so far.
 **Possible defect.** While the introduction shows subtitles, a faint grey
 strip is visible below the letterboxed picture. Not compared with the original.
 
-**Speed.** The first Career race does not yet reach a steady 60 FPS on weak
-processors. Measured on 24 December on an otherwise idle i5-13500 with an
-NVIDIA RTX 4000 SFF, efficiency cores only, two runs each, average FPS with
-the speed limit off:
+**Speed.** In the first Career race the game holds 60 FPS at 1x on eight
+efficiency cores of an i5-13500 and is just above it at 2x. On two of these
+cores it stays below 60. Measured on 24 December on an otherwise idle machine
+with an NVIDIA RTX 4000 SFF: 389 race frames, AVX2, speed limit off, two runs
+each, without the server's software picture.
 
-| Build at `b1a9d70` | 1x, 8 cores | 1x, 2 cores | 2x, 8 cores | 2x, 2 cores |
-|---|---|---|---|---|
-| SSE2 | 58.5 / 58.8 | 43.8 / 43.6 | 52.8 / 50.7 | 35.8 / 35.3 |
-| SSE4.1 | 68.0 / 69.4 | 48.2 / 48.2 | 61.1 / 60.5 | 39.9 / 39.6 |
-| AVX2 | 68.7 / 70.0 | 49.7 / 49.3 | 60.5 / 60.7 | 40.4 / 39.8 |
+| Build `d686d11` | Average FPS | 1 % low | Frames over 16.7 ms |
+|---|---|---|---|
+| 1x, 8 cores | 81.6 / 79.9 | 58.1 / 58.2 | 1 / 1 |
+| 1x, 2 cores | 54.1 / 54.4 | 35.9 / 37.0 | 272 / 273 |
+| 2x, 8 cores | 65.2 / 62.6 | 50.3 / 47.8 | 41 / 112 |
+| 2x, 2 cores | 44.2 / 43.4 | 30.6 / 29.0 | 370 / 359 |
 
-Later patches lower the processor time of that race. On a busy machine, two
-efficiency cores, 1x, AVX2, three runs each, it fell from 57.5 to 52.5 ms per
-frame (vector thread 19.6 to 16.6 ms). Frame rates of the later state have not
-been measured on an idle machine.
+Build `b1a9d70`, before the later backend patches, gave 70 at 1x and 62 at 2x
+on eight cores, 50 and 41 on two. SSE4.1 was about as fast as AVX2 there and
+SSE2 10 to 17 % slower. Other races, other graphics cards and the slowdown
+right after loading have not been measured.
 
 - `PS2_TILE=16` gave about 9 % more FPS at 2x in the same setting, but costs
   the graphics card about 6 % more time. It stays off by default, because
