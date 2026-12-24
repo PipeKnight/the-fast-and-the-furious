@@ -74,6 +74,7 @@ no-sdl-picture.patch
 vif-in-place.patch
 load-pads.patch
 state-version-message.patch
+decode-index.patch
 upstream-tile-spans.patch
 upstream-shape-append.patch
 upstream-packed-triplets.patch
@@ -91,3 +92,5 @@ upstream-vu0-poll-loops.patch
 upstream-vu1-divide-inline.patch
 upstream-vif-lost-stream.patch
 vu1-processor-cleanup.patch
+quick-load-version-notice.patch
+test-skip-draw.patch

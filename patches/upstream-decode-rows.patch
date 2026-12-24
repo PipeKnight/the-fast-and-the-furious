@@ -1,12 +1,12 @@
 From ps2-native-recomp (MIT), https://github.com/exoteric33/ps2-native-recomp
   commit 2ab7d56 by ripsnort: perf(gpu): shrink one-shot picture decodes in plan_decodes to read_rect row bounds
   commit 912edfb by exoteric33: Keep region-clamped rows inside a shrunk picture decode
+Changed here: works with the table of decode-index.patch, which must come before it.
 
 diff --git a/runtime/src/gs/gpu/gpu.cpp b/runtime/src/gs/gpu/gpu.cpp
-index 9bbe6ce..ca56a02 100644
 --- a/runtime/src/gs/gpu/gpu.cpp
 +++ b/runtime/src/gs/gpu/gpu.cpp
-@@ -2578,17 +2578,24 @@ std::uint32_t resolve_tex_override(const std::uint32_t *w, std::uint32_t base_w,
+@@ -2642,17 +2642,24 @@ std::uint32_t resolve_tex_override(const std::uint32_t *w, std::uint32_t base_w,
  }
  
  struct Decode {
@@ -32,7 +32,7 @@ index 9bbe6ce..ca56a02 100644
      const std::uint32_t setups = static_cast<std::uint32_t>(b.setups.size() / kSetupWords);
      const auto ensure_setup_taps = [&] {
          if (g_setup_taps.empty()) {
-@@ -2600,6 +2607,54 @@ void plan_decodes(std::uint32_t prims) {
+@@ -2664,6 +2671,54 @@ void plan_decodes(std::uint32_t prims) {
              }
          }
      };
@@ -87,41 +87,39 @@ index 9bbe6ce..ca56a02 100644
      if (g_tex_dump_enabled || g_tex_overrides_enabled) {
          for (std::uint32_t i = 0; i < setups; ++i) {
              std::uint32_t *w = b.setups.data() + i * kSetupWords;
-@@ -2636,16 +2691,30 @@ void plan_decodes(std::uint32_t prims) {
-         const auto inside = [](std::uint32_t mode, std::uint32_t region, std::uint32_t size) { return mode < 2 || ((region & 0x3FFu) < (1u << size) && (region >> 16) < (1u << size)); };
+@@ -2703,19 +2758,38 @@ void plan_decodes(std::uint32_t prims) {
          // every set-up checks its own clamp or repeat region against the texture, also one that would share a decode (it reads past it otherwise)
          if (!inside(mu, w[18], tw) || !inside(mv, w[19], th)) continue;
+         for (; indexed < g_assigned.size(); ++indexed) index.add(b.setups.data(), kSetupWords, g_assigned[indexed].setup);
+-        if (const std::uint32_t at = index.find(b.setups.data(), kSetupWords, w); at != DecodeIndex::kNone) {
+-            w[24] = b.setups.data()[at * kSetupWords + 24];
+-            continue;
+-        }
 +        const std::uint32_t full_v1 = (1u << th) - 1u;
-+        const auto same_key = [&](const std::uint32_t *a, const std::uint32_t *c) {
-+            bool same = (a[0] & 32768u) == (c[0] & 32768u);
-+            for (int k : kKey) same = same && a[k] == c[k];
-+            return same;
-+        };
-         bool shared = false;
-         for (const Decode &d : g_assigned) {
-             const std::uint32_t *o = b.setups.data() + d.setup * kSetupWords;
--            bool same = (o[0] & 32768u) == (w[0] & 32768u);
--            for (int k : kKey) same = same && o[k] == w[k];
--            if (same) {
-+            if (!same_key(o, w)) continue;
-+            // Full decodes (cached or full-height pictures) cover every row; partial picture decodes
-+            // can only be shared when they cover this setup's required row range [req_v0, req_v1].
-+            if (d.v0 == 0 && d.v1 == full_v1) {
-                 w[24] = d.offset;
-                 shared = true;
-                 break;
-             }
-+            std::uint32_t req_v0 = 0, req_v1 = full_v1;
-+            rows_of(i, th, req_v0, req_v1);
-+            if (d.v0 <= req_v0 && req_v1 <= d.v1) {
-+                w[24] = d.offset - (d.v0 << tw);
-+                shared = true;
-+                break;
++        const auto same_key = [](const std::uint32_t *a, const std::uint32_t *c) { return DecodeIndex::same(a, c); };
++        bool shared = false;
++        // The table says whether any decode has this texture; only then the decodes are looked through for one with the rows needed.
++        if (index.find(b.setups.data(), kSetupWords, w) != DecodeIndex::kNone)
++            for (const Decode &d : g_assigned) {
++                if (!same_key(b.setups.data() + d.setup * kSetupWords, w)) continue;
++                // Full decodes (cached or full-height pictures) cover every row; partial picture decodes
++                // can only be shared when they cover this setup's required row range [req_v0, req_v1].
++                if (d.v0 == 0 && d.v1 == full_v1) {
++                    w[24] = d.offset;
++                    shared = true;
++                    break;
++                }
++                std::uint32_t req_v0 = 0, req_v1 = full_v1;
++                rows_of(i, th, req_v0, req_v1);
++                if (d.v0 <= req_v0 && req_v1 <= d.v1) {
++                    w[24] = d.offset - (d.v0 << tw);
++                    shared = true;
++                    break;
++                }
 +            }
-         }
-         if (shared) continue;
++        if (shared) continue;
          const std::uint32_t words = 1u << (tw + th);
-@@ -2653,10 +2722,10 @@ void plan_decodes(std::uint32_t prims) {
+         // Decoding costs the chip about one read per texel of the whole texture, reading in place about one per tap of the pixels that use it.
          // A texture whose shapes cover few pixels is read in place, as a small batch's are (the same texels either way): Silent Hill 2 draws
          // its 512 x 512 palette pages with a few pixels per set-up and many palettes, and decoded 6 to 8 million texels a frame for that.
          // The pixels are the shapes' boxes (more than they cover), four taps each when filtered, and decoding wins from an eighth of the texels on.
@@ -134,7 +132,7 @@ index 9bbe6ce..ca56a02 100644
          };
          if (cache && tw <= 10 && th <= 10) {
              std::uint64_t ident;
-@@ -2676,11 +2745,11 @@ void plan_decodes(std::uint32_t prims) {
+@@ -2735,11 +2809,11 @@ void plan_decodes(std::uint32_t prims) {
                      found->used = g_serial;
                      found->batch = g_dec_batch;
                      w[24] = found->offset;
@@ -148,7 +146,7 @@ index 9bbe6ce..ca56a02 100644
                      ++g_dec_count.in_place;
                      continue;
                  }
-@@ -2701,27 +2770,46 @@ void plan_decodes(std::uint32_t prims) {
+@@ -2760,27 +2834,46 @@ void plan_decodes(std::uint32_t prims) {
                      ++g_dec_count.decoded;
                      g_dec_count.decoded_words += words;
                      w[24] = offset;
@@ -205,7 +203,7 @@ index 9bbe6ce..ca56a02 100644
      }
  }
  
-@@ -2980,7 +3068,7 @@ void flush_batch() {
+@@ -3039,7 +3132,7 @@ void flush_batch() {
      const std::uint32_t setup_offset = arena_append(b.setups.data(), b.setups.size() * 4);
      // The mipmap table only when a setup of the batch has one (the draw program then reads it for every setup; prm 9 is ~0 otherwise)
      const std::uint32_t mip_offset = b.any_mip && b.mips.size() / kMipWords == b.setups.size() / kSetupWords ? arena_append(b.mips.data(), b.mips.size() * 4) : 0xFFFFFFFFu;
@@ -215,10 +213,9 @@ index 9bbe6ce..ca56a02 100644
      tiles::Lists lists;
      if (!job) {
 diff --git a/runtime/src/gs/gpu/gs.wgsl b/runtime/src/gs/gpu/gs.wgsl
-index 7466f73..02c59bc 100644
 --- a/runtime/src/gs/gpu/gs.wgsl
 +++ b/runtime/src/gs/gpu/gs.wgsl
-@@ -1821,7 +1821,8 @@ fn decode(@builtin(global_invocation_id) gid: vec3<u32>) {
+@@ -1813,7 +1813,8 @@ fn decode(@builtin(global_invocation_id) gid: vec3<u32>) {
      }
      let s = load_setup(prm(0u));
      let x = i & ((1u << s.tw) - 1u);
