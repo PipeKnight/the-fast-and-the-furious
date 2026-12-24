@@ -1,0 +1,8 @@
+--- a/runtime/src/system.cpp
++++ b/runtime/src/system.cpp
+@@ -665,2 +665,4 @@
+-    if (version != kStateVersion && !(s.loading() && (version >= 4 && version < kStateVersion))) throw std::runtime_error("state file from another version");
++    if (version < 4 || version > kStateVersion)
++        throw std::runtime_error(std::string("this state was saved by ") + (version < 4 ? "too old a" : "a newer") + " build of the program (state version " +
++                                 std::to_string(version) + "; this build reads 4 to " + std::to_string(kStateVersion) + ")");
+     s.set_version(version);
