@@ -64,13 +64,31 @@ have been needed so far.
 **Possible defect.** While the introduction shows subtitles, a faint grey
 strip is visible below the letterboxed picture. Not compared with the original.
 
-**Speed.** The game is too slow on weak processors. A first measurement on
-the E-cores of an i5-13500 (24 December, build `a8cb823`) gave 69 FPS at 1x on
-eight cores and 51 on two. Its range began on the loading screen, so **the
-race itself is slower than those averages**. The pictures also went through
-SDL's software renderer because the server has no screen, about 4.5 ms per
-frame that a player does not have. `tools/perf.py` now accepts only racing
-frames, lists processor time per thread and measures that step separately.
+**Speed.** The first Career race does not yet reach a steady 60 FPS on weak
+processors. Measured on 24 December on an otherwise idle i5-13500 with an
+NVIDIA RTX 4000 SFF, efficiency cores only, two runs each, average FPS with
+the speed limit off:
+
+| Build at `b1a9d70` | 1x, 8 cores | 1x, 2 cores | 2x, 8 cores | 2x, 2 cores |
+|---|---|---|---|---|
+| SSE2 | 58.5 / 58.8 | 43.8 / 43.6 | 52.8 / 50.7 | 35.8 / 35.3 |
+| SSE4.1 | 68.0 / 69.4 | 48.2 / 48.2 | 61.1 / 60.5 | 39.9 / 39.6 |
+| AVX2 | 68.7 / 70.0 | 49.7 / 49.3 | 60.5 / 60.7 | 40.4 / 39.8 |
+
+Later patches lower the processor time of that race. On a busy machine, two
+efficiency cores, 1x, AVX2, three runs each, it fell from 57.5 to 52.5 ms per
+frame (vector thread 19.6 to 16.6 ms). Frame rates of the later state have not
+been measured on an idle machine.
+
+- `PS2_TILE=16` gave about 9 % more FPS at 2x in the same setting, but costs
+  the graphics card about 6 % more time. It stays off by default, because
+  weak graphics chips have not been tested.
+- The `upstream-*` graphics patches left pictures and memory unchanged. The
+  vector patches change rounding on purpose: between 0.7 and 2.3 % of the
+  pixels in a race differ, at most 0.04 % by more than 8 of 256 steps. This
+  has not been compared with a console.
+- Compiled vector programs left the same state as the interpreter in all
+  compared random runs, with SSE2, SSE4.1 and AVX2.
 
 Reported by others, not verified here:
 
