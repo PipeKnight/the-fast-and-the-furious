@@ -72,3 +72,4 @@ held-textures.patch
 live-sse41.patch
 no-sdl-picture.patch
 vif-in-place.patch
+load-pads.patch
