@@ -58,6 +58,7 @@ def main():
     parser.add_argument("--audio", action="store_true", help="write the guest's sound to chip.wav")
     parser.add_argument("--env", action="append", default=[], metavar="NAME=VALUE")
     parser.add_argument("--reference", type=Path)
+    parser.add_argument("--runner", type=lambda p: Path(p).resolve(strict=True), help="another build of ps2run")
     parser.add_argument("--timeout", type=int, default=3000)
     args = parser.parse_args()
     if args.save and args.save >= args.frames:
@@ -86,7 +87,7 @@ def main():
     if args.audio:
         env["PS2_DUMP_AUDIO"] = "chip.wav"
     env.update(item.split("=", 1) for item in args.env)
-    command = [work / "build/ps2run", work / "game" / program, "--disc", image, disc.EDITIONS[program],
+    command = [args.runner or work / "build/ps2run", work / "game" / program, "--disc", image, disc.EDITIONS[program],
                "--frames", str(args.frames), "--frame-every", str(args.every), "--frames-dir", ".",
                "--misses", "misses.txt", "--game-dir", folder, "--quick-dir", folder, "--no-record"]
     for press in presses:

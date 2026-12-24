@@ -36,7 +36,7 @@ have been needed so far.
   saved during loading: "Aqualine Mission" against Hanzo, accelerator held and
   no steering. Finished 2nd in 39.29 s. The game shows FAIL and offers
   Retry Event.
-- *First Career race won*, software renderer, resumed from the same state:
+- *First Career race won*, Vulkan renderer, resumed from the same state:
   the same input plus nitrous three times and a short right tap before the
   toll gate. Rank 1 in 31.30 s, SUCCESS, $6,000 awarded ($18,000 in total),
   then the game saves to the card. The run was made in resumed parts:
@@ -52,7 +52,8 @@ have been needed so far.
 - Two runs of the same 360 race frames from one saved state gave identical
   pictures.
 - After a restart with a copy of the same memory card, Load Profile lists and
-  opens PLAYER ("Load Successful") and leads to the main menu:
+  opens PLAYER ("Load Successful") and leads to the main menu
+  (listed in software, opened on Vulkan; the later restart was in software):
   [routes/load-profile.txt](../routes/load-profile.txt).
 - [Boot samples](../tests/boot-ntsc.sha256) cover the first 600 frames
   (2,949,135,387 cycles) of one run.
@@ -63,9 +64,13 @@ have been needed so far.
 **Possible defect.** While the introduction shows subtitles, a faint grey
 strip is visible below the letterboxed picture. Not compared with the original.
 
-**Speed.** Not measured. `tools/perf.py` prepares three timed runs of the
-race; its figures count only on a machine that does nothing else. Its default
-range starts on the loading screen, which is fast and raises the average.
+**Speed.** The game is too slow on weak processors. A first measurement on
+the E-cores of an i5-13500 (24 December, build `a8cb823`) gave 69 FPS at 1x on
+eight cores and 51 on two. Its range began on the loading screen, so **the
+race itself is slower than those averages**. The pictures also went through
+SDL's software renderer because the server has no screen, about 4.5 ms per
+frame that a player does not have. `tools/perf.py` now accepts only racing
+frames, lists processor time per thread and measures that step separately.
 
 Reported by others, not verified here:
 
