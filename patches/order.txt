@@ -88,3 +88,4 @@ upstream-vu1-xgkick-delay.patch
 upstream-vu-divide-flags.patch
 upstream-vu1-jump-flags.patch
 upstream-vu0-poll-loops.patch
+upstream-vu1-divide-inline.patch
