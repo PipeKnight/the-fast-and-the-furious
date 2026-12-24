@@ -7,12 +7,14 @@ Checked items refer to runs described in STATUS.md.
 - [x] Translation without unsupported instructions
 - [x] Boot, title screen, profile creation and saving
 - [x] Saved profile opened after a restart
-- [x] First Career race won
+- [x] First Career race won, also in one piece from power-on
 - [x] Its result still there after a restart
 - [x] A part bought, and kept after a restart
 - [ ] Music, engine, effects and speech in the race
 - [ ] Movies with sound
 - [ ] Classic pad, racing triggers, wheel
-- [ ] First Career race at 1x and 2x in an exclusive measurement window,
-      including how long the slowdown after loading lasts
+- [x] First Career race at 1x and 2x measured on an idle machine
+- [ ] 60 FPS on two weak cores; how long the slowdown after loading lasts
+- [x] Setup from the package contents on Linux
+- [ ] Setup on Windows and macOS; setup with an original US disc
 - [ ] Windows, Linux and macOS packages; RecompLauncher score of at least 5 of 6

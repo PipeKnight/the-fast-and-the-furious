@@ -40,8 +40,10 @@ have been needed so far.
   the same input plus nitrous three times and a short right tap before the
   toll gate. Rank 1 in 31.30 s, SUCCESS, $6,000 awarded ($18,000 in total),
   then the game saves to the card. The run was made in resumed parts:
-  [routes/first-race-win.txt](../routes/first-race-win.txt) lists its presses
-  and has not been run in one piece from power-on yet.
+  [routes/first-race-win.txt](../routes/first-race-win.txt) lists its presses.
+  The whole route also ran in one piece from power-on with a blank card:
+  "Success", rank 1, 00:30:80, $18,000 in total, saved. After a restart with
+  that card the profile loads up to the main menu.
 - *After the win*, same method: the dealership sells the '86 Levin ($8,040)
   and the tune shop a Level 1 nitrous kit ($650, "Already Fitted" afterwards,
   $9,310 left). The game saves after both.
@@ -57,6 +59,14 @@ have been needed so far.
   [routes/load-profile.txt](../routes/load-profile.txt).
 - [Boot samples](../tests/boot-ntsc.sha256) cover the first 600 frames
   (2,949,135,387 cycles) of one run.
+
+**Setup for players.** On Linux the contents of a package alone built the
+game from the disc image, played the first race unseen and left 95 vector
+programs ready (408 MB, 22 minutes on a busy machine with four compile jobs).
+A second setup reused the build, a direct start ran 120 frames in a window on
+a virtual screen, and a changed file was noticed. The packaged runtime also
+passed its check without game data. No setup has been run on Windows or macOS,
+with the original disc, or by a player.
 
 **Sound.** The guest writes sound during the race (mean -16.3 dB, peak
 -0.8 dB over 47.5 s). Only levels were measured. Nobody has listened to it.
