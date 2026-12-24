@@ -77,3 +77,4 @@ state-version-message.patch
 upstream-tile-spans.patch
 upstream-shape-append.patch
 upstream-packed-triplets.patch
+upstream-decode-rows.patch
