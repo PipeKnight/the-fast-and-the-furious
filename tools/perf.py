@@ -25,13 +25,13 @@ RACING = 20000      # shapes per frame; loading screens and menus stay far below
 def threads(pid):
     """CPU milliseconds used so far by thread name."""
     used, tick = {}, 1000 / os.sysconf("SC_CLK_TCK")
-    try:
-        for task in os.listdir(f"/proc/{pid}/task"):
-            name, rest = Path(f"/proc/{pid}/task/{task}/stat").read_text().split("(", 1)[1].rsplit(")", 1)
-            fields = rest.split()
-            used[name] = used.get(name, 0) + (int(fields[11]) + int(fields[12])) * tick
-    except (OSError, IndexError):
-        pass  # the program or one of its threads has just ended
+    for stat in Path(f"/proc/{pid}/task").glob("*/stat"):
+        try:
+            name, rest = stat.read_text().split("(", 1)[1].rsplit(")", 1)
+        except (OSError, IndexError):
+            continue  # this thread has just ended
+        fields = rest.split()
+        used[name] = used.get(name, 0) + (int(fields[11]) + int(fields[12])) * tick
     return used
 
 
@@ -44,10 +44,10 @@ def frames_done(path):
 
 def summary(rows, start, end):
     rows = rows[SKIP:]
-    slow = [r[0] for r in rows if int(r[5]) < RACING]
-    if len(slow) > len(rows) // 100:
-        raise RuntimeError(f"{len(slow)} of {len(rows)} frames draw too little for a race, the first is {slow[0]}: "
-                           "choose a state and range without loading screens")
+    # Blocks of ten: on few cores a frame often logs its shapes together with the next one.
+    slow = [rows[i][0] for i in range(0, len(rows) - 9, 10) if sum(int(r[5]) for r in rows[i:i + 10]) < RACING * 10]
+    if slow:
+        raise RuntimeError(f"Too little is drawn for a race from frame {slow[0]}: choose a range without loading screens")
     ms = sorted(float(r[1]) for r in rows)
     low = ms[-max(1, len(ms) // 100):]
     out = {"frames": len(ms), "average_fps": round(len(ms) * 1000 / sum(ms), 1),
@@ -71,6 +71,9 @@ def main():
     parser.add_argument("--runner", action="append", type=Path, default=[], help="repeat to compare builds")
     parser.add_argument("--scales", default="1,2")
     parser.add_argument("--repeat", type=int, default=1)
+    parser.add_argument("--cores", action="append", default=[], help="processor list for taskset; repeat for several, all = no limit")
+    parser.add_argument("--picture", choices=("both", "sdl", "none"), default="both")
+    parser.add_argument("--env", action="append", default=[], metavar="NAME=VALUE", help="extra setting for every run")
     parser.add_argument("--work", type=Path, default=ROOT / "local")
     parser.add_argument("--out", default="perf")
     args = parser.parse_args()
@@ -82,14 +85,15 @@ def main():
     out.mkdir()
     end, results = args.first + args.frames, {}
 
-    def run(runner, label, scale, picture, report=True):
-        folder, vu = out / label, out / ("vu-" + label.split(".")[0])
+    def run(runner, label, scale, picture, cores="all", report=True):
+        folder, vu = out / label, work / "perf-vu" / label.split(".")[0]
         folder.mkdir()
-        vu.mkdir(exist_ok=True)
+        vu.mkdir(parents=True, exist_ok=True)
         env = {k: v for k, v in os.environ.items() if not k.startswith("PS2_")}
         env.update(PS2_EE_LIVE="0", PS2_NO_LOG_COPY="1", PS2_VU_CXX="clang++-18", PS2_VU_LIVE=str(vu),
                    PS2_VU_LIVE_DRAIN="1", PS2_SCALE=str(scale), PS2_AUTO_SCALE="0", PS2_NO_LIMIT="1",
                    PS2_FRAME_LOG="frames.txt", SDL_VIDEODRIVER="dummy", SDL_AUDIODRIVER="dummy")
+        env.update(e.split("=", 1) for e in args.env)
         if not picture:
             env["PS2_NO_SDL_PICTURE"] = "1"
         command = [runner, work / "game" / program, "--disc", image, disc.EDITIONS[program],
@@ -97,17 +101,27 @@ def main():
                    "--quick-dir", folder, "--no-record", "--misses", "misses.txt"]
         for press in args.press:
             command += ["--press", press]
+        if cores != "all":
+            command = ["taskset", "-c", cores, *command]
         start, last, seen = None, None, 0
         with (folder / "run.log").open("wb") as log:
             process = subprocess.Popen(command, cwd=folder, env=env, stdout=log, stderr=subprocess.STDOUT)
-            limit = time.monotonic() + 240
+            left, now = 240 if report else 900, time.monotonic()
             while process.poll() is None:
-                if time.monotonic() > limit:
+                # A long gap means that this script was stopped along with the game: it does not count.
+                before, now = now, time.monotonic()
+                left -= min(now - before, 1)
+                if left < 0:
                     process.kill()
-                    raise RuntimeError(f"No end after 240 s: {folder / 'run.log'}")
+                    process.wait()
+                    # Seen twice, both times when another program kept the graphics card busy: seconds per frame.
+                    results[label] = "no end in time; was the graphics card free?"
+                    print(label, results[label], flush=True)
+                    return
                 # The log arrives in blocks, so a sample counts only at the moment it has grown.
                 done = frames_done(folder / "frames.txt")
-                if done > max(seen, SKIP) and (used := threads(process.pid)):
+                # At the very end the log grows once more while the threads are already gone.
+                if done > max(seen, SKIP) and "ps2 emulation" in (used := threads(process.pid)):
                     start, last = start or (done, used), (done, used)
                 seen = done
                 time.sleep(0.02)
@@ -123,12 +137,14 @@ def main():
     runners = [r.resolve(strict=True) for r in args.runner] or [work / "build/ps2run"]
     for runner in runners:
         run(runner, runner.parent.name + ".prepare", 1, True, report=False)
+    pictures = {"both": (True, False), "sdl": (True,), "none": (False,)}[args.picture]
     for turn in range(args.repeat):
-        for scale in args.scales.split(","):
-            for runner in runners:
-                for picture in (True, False):
-                    name = f"{runner.parent.name}.{scale}x.{'sdl-picture' if picture else 'no-picture'}"
-                    run(runner, name + (f".{turn + 1}" if args.repeat > 1 else ""), scale, picture)
+        for cores in args.cores or ["all"]:
+            for scale in args.scales.split(","):
+                for runner in runners:
+                    for picture in pictures:
+                        name = f"{runner.parent.name}.{scale}x.{'sdl-picture' if picture else 'no-picture'}.cores-{cores}"
+                        run(runner, name + (f".{turn + 1}" if args.repeat > 1 else ""), scale, picture, cores)
     results["load_average"] = os.getloadavg()
     (out / "results.json").write_text(json.dumps(results, indent=2) + "\n")
 
