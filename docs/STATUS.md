@@ -68,6 +68,11 @@ a virtual screen, and a changed file was noticed. The packaged runtime also
 passed its check without game data. No setup has been run on Windows or macOS,
 with the original disc, or by a player.
 
+**Packages.** [Run 51638108911](https://github.com/PipeKnight/the-fast-and-the-furious/actions/runs/51638108911)
+(24 December, `15ca9c9`) built the Windows, Linux and macOS packages, started
+their entry points, built and ran the packaged runtime with a made-up program
+on each system and compared the contents. Game data was not involved.
+
 **Sound.** The guest writes sound during the race (mean -16.3 dB, peak
 -0.8 dB over 47.5 s). Only levels were measured. Nobody has listened to it.
 

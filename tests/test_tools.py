@@ -1,5 +1,6 @@
 """Checks of the disc reader and the player's options with made-up images. No game data."""
 import json
+import os
 from pathlib import Path
 import subprocess
 import sys
@@ -60,12 +61,15 @@ class Player(unittest.TestCase):
                 icons.read_icns(damaged)
 
     def test_packaged_scripts_start_with_the_portable_python(self):
-        """The Python that Windows players get does not look for modules beside a script; -I does the same here."""
+        """The Python that Windows players get does not look for modules beside a script; -I does the same here.
+        --help must work without other programs and change nothing."""
         import package
-        for name in (n for n in package.TOOLS if n.endswith(".py")):
+        icons = [(ROOT / f"packaging/icon.{kind}").stat().st_mtime_ns for kind in ("ico", "icns")]
+        for name in ("tools/icons.py", *(n for n in package.TOOLS if n.endswith(".py"))):
             with self.subTest(name):
-                result = subprocess.run([sys.executable, "-I", "-B", ROOT / name, "--help"], capture_output=True, text=True)
+                result = subprocess.run([sys.executable, "-I", "-B", ROOT / name, "--help"], capture_output=True, text=True, env=dict(os.environ, PATH=""))
                 self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(icons, [(ROOT / f"packaging/icon.{kind}").stat().st_mtime_ns for kind in ("ico", "icns")])
 
     def test_versions_agree(self):
         version = next(line.split('"')[1] for line in (ROOT / "tools/package.py").read_text(encoding="utf-8").splitlines() if line.startswith("VERSION"))

@@ -17,4 +17,6 @@ Checked items refer to runs described in STATUS.md.
 - [ ] 60 FPS on two weak cores; how long the slowdown after loading lasts
 - [x] Setup from the package contents on Linux
 - [ ] Setup on Windows and macOS; setup with an original US disc
-- [ ] Windows, Linux and macOS packages; RecompLauncher score of at least 5 of 6
+- [x] Windows, Linux and macOS packages built and checked without game data
+- [ ] [Test by hand](HAND-TEST.md)
+- [ ] RecompLauncher score of at least 5 of 6 on a published version
