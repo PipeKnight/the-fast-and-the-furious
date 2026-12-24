@@ -80,3 +80,6 @@ captures stay in `local/` and out of Git.
 
 Unofficial fan project, unaffiliated with Sony Interactive Entertainment,
 Eutechnyx, Namco or Universal.
+
+The icon is the game's official cover art. It belongs to its owners, Universal and Bandai Namco, and is
+[not covered by the MIT licence](packaging/ICON.md).

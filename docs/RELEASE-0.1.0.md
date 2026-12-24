@@ -46,4 +46,6 @@ If something goes wrong, open an issue with your system, your graphics card and 
 
 [Setup and options](https://github.com/PipeKnight/the-fast-and-the-furious/blob/v0.1.0/README.md) · [What I observed](https://github.com/PipeKnight/the-fast-and-the-furious/blob/v0.1.0/docs/STATUS.md) · [Checks and limitations](https://github.com/PipeKnight/the-fast-and-the-furious/blob/v0.1.0/docs/ACCEPTANCE.md) · [Test by hand](https://github.com/PipeKnight/the-fast-and-the-furious/blob/v0.1.0/docs/HAND-TEST.md)
 
+The icon is the game's official cover art. It belongs to its owners, Universal and Bandai Namco, and is [not covered by the MIT licence](https://github.com/PipeKnight/the-fast-and-the-furious/blob/v0.1.0/packaging/ICON.md).
+
 I use AI coding tools to help implement and test the port.
