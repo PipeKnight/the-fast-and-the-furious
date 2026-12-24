@@ -107,6 +107,13 @@ right after loading have not been measured.
 - Compiled vector programs left the same state as the interpreter in all
   compared random runs, with SSE2, SSE4.1 and AVX2.
 
+- `vu1-add-immediate-guard.patch` makes sums with the VU1's I register drop
+  the bits the console's adder drops. Without it dark surfaces lit up in WRC 3.
+  Here no pixel changed in the compared pictures of the first race and the
+  garage, and no dark area was lit up before or after. Two million sums equal
+  the exact model with SSE2, SSE4.1 and AVX2. Compiled and interpreted
+  programs left the same pictures, sound and state.
+
 Reported by others, not verified here:
 
 - AntAir267's port of `SLUS_214.49` (AntStation runtime) boots to the title,
