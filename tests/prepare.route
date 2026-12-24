@@ -1,0 +1,22 @@
+# Power-on with a blank memory card through the first Career race to its saved result, for the setup (tools/desktop.py). FRAME:BUTTON:FRAMES
+1500:start:8    # skip the legal screens
+2100:start:8    # skip a movie
+2600:cross:8
+3200:start:8    # title
+3420:start:8
+3910:cross:8    # New Profile
+4085:cross:8    # Enter: keep the name PLAYER
+4190:cross:8    # autosave notice
+4360:left:8     # format the card: Yes
+4390:cross:8
+4440:left:8     # are you sure: Yes
+4465:cross:8
+4800:cross:8    # Career Mode
+5815:start:8    # skip the race introduction
+6330:cross:2310 # accelerate until the finish
+6800:r1:240     # nitrous
+7300:r1:240
+7900:r1:240
+8346:right:14   # past the pillar of the toll gate
+9300:cross:8
+9610:cross:8    # race rewards; the game saves

@@ -11,6 +11,11 @@ import sys
 SECTOR = 2048
 # Boot serials seen so far. Other editions are added after a real image has been examined.
 EDITIONS = {"SLUS_214.49": "--ntsc"}
+# SHA-256 of the game programs the setup accepts. They differ in two bytes, the names of the index file they open.
+PROGRAMS = {
+    "8ccd621cf9a4349e984f0d93a3350f06cccd5aa24eb63e245ecf3f708478b8a2": "original US program (as published by AntAir267)",
+    "a912805cf6a113d837e521aeaabc0a545d60fba2153e5eab3427044040ed807d": "English program of a repacked US disc",
+}
 
 
 class Iso:
@@ -89,6 +94,30 @@ def game_program(iso, language="english"):
     return boot, name, data
 
 
+def identify(iso):
+    """Return the serial, the boot program's name and the game program of a disc the setup supports; ValueError says what is wrong."""
+    if "SYSTEM.CNF" not in iso.files:
+        raise ValueError("No SYSTEM.CNF: not a PlayStation 2 game disc")
+    boot, _ = boot_program(iso)
+    if boot not in EDITIONS:
+        raise ValueError(f"Expected The Fast and the Furious, USA (SLUS-21449); found {boot}")
+    if any(sector * SECTOR + size > iso.length for sector, size in iso.files.values()):
+        raise ValueError("The disc image is incomplete")
+    _, _, program = game_program(iso)
+    if hashlib.sha256(program).hexdigest() not in PROGRAMS:
+        raise ValueError("This is another version of the game, or its program was changed")
+    return boot.replace("_", "-").replace(".", ""), boot, program
+
+
+def prepare(iso, game):
+    """Write the game program under its boot name, and the disc's description for tools/build.py."""
+    serial, boot, program = identify(iso)
+    game.mkdir(parents=True, exist_ok=True)
+    (game / boot).write_bytes(program)
+    (game / "disc.json").write_text(json.dumps({"serial": serial, "program": boot, "video": EDITIONS[boot],
+                                                "elf_sha256": hashlib.sha256(program).hexdigest()}, indent=2) + "\n")
+
+
 def check_elf(data):
     if data[:7] != b"\x7fELF\1\1\1" or struct.unpack_from("<HH", data, 16) != (2, 8):
         raise ValueError("The boot program is not a little-endian MIPS executable")
@@ -125,6 +154,7 @@ def main():
         modules = {n: hashlib.sha256(iso.get(n)).hexdigest()
                    for n in sorted(iso.files) if n.endswith((".IRX", ".IMG", ".ELF"))}
         (args.extract / name).write_bytes(program)
+        (args.extract / "disc.json").write_text(json.dumps({"program": name}) + "\n")
         (args.extract / "dependencies.json").write_text(json.dumps(modules, indent=2) + "\n")
 
 
