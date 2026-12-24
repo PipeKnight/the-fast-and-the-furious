@@ -86,3 +86,4 @@ upstream-vu1-step-limit.patch
 upstream-vu1-round-to-zero.patch
 upstream-vu1-xgkick-delay.patch
 upstream-vu-divide-flags.patch
+upstream-vu1-jump-flags.patch
