@@ -80,3 +80,4 @@ upstream-packed-triplets.patch
 upstream-decode-rows.patch
 upstream-defer-copies.patch
 upstream-timer-wait.patch
+upstream-vu0-known-flushed.patch
