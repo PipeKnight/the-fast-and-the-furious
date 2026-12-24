@@ -29,6 +29,8 @@ reaches code that was not translated.
 - [ps2-native-recomp](https://github.com/exoteric33/ps2-native-recomp/tree/157e1781de61c1b338986a8f6350024838c048f1)
   by exoteric33: translator and runtime, with the [patch stack](patches/order.txt)
   shared with PipeKnight's other PS2 racing ports.
+  The `upstream-*.patch` files bring in later MIT commits by ripsnort,
+  exoteric33, Stilgear and AsuraSerph; each file names its commits.
 - [AntAir267's paused port](https://github.com/AntAir267/fast-and-furious-ps2-recompiled)
   (The Unlicense): notes on the US disc. No code is used from it.
 
