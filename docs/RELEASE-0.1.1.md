@@ -8,3 +8,11 @@ Not released yet. I collect here what changes after [0.1.0](RELEASE-0.1.0.md); s
 - The setup prepares eight more vector routines that the first race does not
   use, so later scenes need not stutter while they are compiled. Thanks to
   AntAir267, who found the table.
+- Drawing takes less processor time: about a sixth less in the drawing thread
+  in the first race. The picture is the same.
+- If uploads to the graphics card become very slow, as a driver fault did in
+  another of my ports, the game notices and takes another way.
+- The game also starts on a computer without a working sound driver, and its
+  speed is right without sound.
+- Full screen on Linux without a window manager fills the screen instead of
+  cutting off most of the picture.

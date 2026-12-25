@@ -94,9 +94,15 @@ upstream-vif-lost-stream.patch
 vu1-processor-cleanup.patch
 vu1-add-immediate-guard.patch
 quick-load-version-notice.patch
+sound-driver.patch
+silent-clock.patch
+fullscreen-guard.patch
 test-skip-draw.patch
 frame-log-card-time.patch
 no-picture-copy.patch
 vu1-prepare-programs.patch
 picture-skip.patch
+setup-pixels.patch
+draw-shortcuts.patch
+strip-blocks.patch
 host-uploads.patch

@@ -112,6 +112,25 @@ class Player(unittest.TestCase):
         self.assertNotEqual(version("9.9.9").returncode, 0)
 
 
+class Package(unittest.TestCase):
+    def test_the_package_takes_sources_and_misses_no_include(self):
+        import package
+        with tempfile.TemporaryDirectory() as folder:
+            source = Path(folder)
+            (source / "runtime").mkdir()
+            (source / "tests").mkdir()
+            for name, content in (("CMakeLists.txt", ""), ("LICENSE", ""), ("README.md", ""), ("runtime/a.cpp", '#include "b.h"\n#include "far.h"\n'), ("runtime/b.h", ""),
+                                  ("runtime/NOTICE", ""), ("runtime/notes.txt", ""), ("tests/check.py", "")):
+                (source / name).write_text(content)
+            names = [f.relative_to(source).as_posix() for f in package.runtime_files(source)]
+            self.assertEqual(names, ["CMakeLists.txt", "LICENSE", "runtime/NOTICE", "runtime/a.cpp", "runtime/b.h"])
+            self.assertFalse(any(map(package.wanted, ("tests/check.py", "runtime/../a.cpp", "other/a.cpp", "a.cpp"))))
+            (source / "runtime/c.hpp").write_text('#include "table.tab"\n')
+            (source / "runtime/table.tab").write_text("")
+            with self.assertRaisesRegex(RuntimeError, "runtime/table.tab"):
+                package.runtime_files(source)
+
+
 class Routines(unittest.TestCase):
     def test_cut_from_program(self):
         import desktop

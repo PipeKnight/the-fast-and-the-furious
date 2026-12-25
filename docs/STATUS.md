@@ -157,8 +157,8 @@ right after loading have not been measured.
   setup now also cuts all 13 from the player's boot program and compiles them
   (`vu1-prepare-programs.patch`): the five get the same keys as in the race,
   the other eight are new, and the next start loads all. Until then a missing
-  one ran in the slow interpreter at first. A whole setup with this step has
-  not been run yet, and no scene that uses the eight has been compared.
+  one ran in the slow interpreter at first. No scene that uses the eight has
+  been compared.
 
 - `picture-skip.patch` leaves out whole pictures while the computer is too
   slow; the game, its memory and its sound go on in full. With
@@ -174,6 +174,38 @@ right after loading have not been measured.
   minute where it gains less than 10 %. On a made-up computer in a test
   program, fast ones left out nothing, slow drawing was helped, and a game
   program too slow by itself kept 96 % of its pictures.
+
+- `strip-blocks.patch`, with `setup-pixels.patch` and `draw-shortcuts.patch`
+  before it, comes from the WRC 3 port, without its widescreen part. It sets
+  up triangle strips eight triangles at a time on the way to the graphics
+  card. 18.2 million triangles equal the scalar arithmetic. With the blocks on
+  the drawing thread needs 16 % fewer processor cycles at 1x and 19 % fewer at
+  2x (four runs each way in the first race, counted against the instructions
+  of the emulation, because the machine was busy; the two groups do not
+  overlap). The other threads need as much as before. Whether that gives more
+  pictures a second has not been measured on an idle machine. The other two
+  patches were on in both groups, so their own gain is not known.
+
+- `host-uploads.patch` is now the form of 25 December, which also notices
+  small slow uploads. With uploads slowed by force it changed over after two
+  in a row and gave the same pictures. The fault itself has not been seen in
+  this game.
+
+- `sound-driver.patch`, `silent-clock.patch` and `fullscreen-guard.patch`
+  come from the sibling ports: the game starts without a usable sound driver,
+  keeps its speed without sound, and fills the screen on Linux without a
+  window manager. Here only their own tests have run.
+
+**All of these together** (25 December, compared with the build before the
+drawing and shared patches): the first race on the graphics card at 1x and 2x,
+123 of 123 files each, and films, menus and garage in software, 986 of 986,
+are equal, sound and final state included. So are the runs with every third
+picture left out. A complete setup from the package contents in an empty
+folder left 103 vector programs ready, 95 from the race and the eight new
+routines, and the next start loaded all. Its race stopped at the same clock
+cycle as in 0.1.0 (47,677,553,133). The packaged runtime passed its check
+without game data. The Windows and macOS packages with this state have not
+been tried.
 
 **Windows package under Wine.** With the packaged Python, Clang, CMake and
 Ninja for Windows, the package contents built the game from the real disc in 25
