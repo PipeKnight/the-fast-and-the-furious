@@ -16,3 +16,6 @@ Not released yet. I collect here what changes after [0.1.0](RELEASE-0.1.0.md); s
   speed is right without sound.
 - Full screen on Linux without a window manager fills the screen instead of
   cutting off most of the picture.
+- The setup now also prepares the graphics card, so the window stays black for
+  less time at the first start: 2 to 3 instead of more than 20 seconds on my
+  busy test computer (Linux, NVIDIA). Other cards and systems are not tested.

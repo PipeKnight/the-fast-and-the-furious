@@ -74,6 +74,17 @@ a virtual screen, and a changed file was noticed. The packaged runtime also
 passed its check without game data. No setup has been run on a real Windows PC
 or on macOS, with the original disc, or by a player.
 
+**First start.** At the first start the graphics driver compiles the shaders
+behind a black window. The setup now does that at its end (`warm_card()` in
+`tools/desktop.py`, from the Kaido Battle 2 port): it runs two pictures
+without a window, and the driver keeps the result. Time from the start of the
+program to the end of the second picture, each time with an empty shader cache,
+on a busy machine: 26.5 and 23.2 s without the step, 3.1 and 1.8 s after it.
+The step itself took 18 s. Seen only on Linux with an NVIDIA card; other
+drivers, Windows and macOS have not been tried. After a driver update the
+wait comes back once. Without a usable card the setup says so and still
+finishes.
+
 **Packages.** [Run 51638108911](https://github.com/PipeKnight/the-fast-and-the-furious/actions/runs/51638108911)
 (24 December, `15ca9c9`) built the Windows, Linux and macOS packages, started
 their entry points, built and ran the packaged runtime with a made-up program
@@ -216,14 +227,15 @@ drawing and shared patches): the first race on the graphics card at 1x and 2x,
 123 of 123 files each, and films, menus and garage in software, 986 of 986,
 are equal, sound and final state included. Software drawing never uses the
 strip blocks, so for them only the race and the seven scenes above count. The
-runs with every third picture left out are equal too. A complete setup from the
-package contents in an empty folder left 103 vector programs ready, 95 from
-the race and the eight new routines, and the next start loaded all. Its race
-stopped at the same clock cycle as in 0.1.0 (47,677,553,133). That setup still
-had the old order of the strip blocks; only the order and a test have changed
-since. The packaged runtime passed its check without game data with the
-corrected order. The Windows and macOS packages with this state have not been
-tried.
+runs with every third picture left out are equal too. A complete setup from
+the package contents in an empty folder left 103 vector programs ready, 95
+from the race and the eight new routines, and the next start loaded all. Its
+race stopped at the same clock cycle as in 0.1.0 (47,677,553,133). A second
+complete setup on 26 December, with the corrected strip blocks, the newer
+upload patch and the step for the graphics card, ended the same way although
+no graphics card could be found. The packaged runtime passed its check without
+game data with the corrected order. The Windows and macOS packages with this
+state have not been tried.
 
 **Windows package under Wine.** With the packaged Python, Clang, CMake and
 Ninja for Windows, the package contents built the game from the real disc in 25
