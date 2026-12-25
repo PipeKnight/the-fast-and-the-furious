@@ -2,9 +2,10 @@ Leave out whole pictures while the computer is too slow, so that the game and it
 
 By PipeKnight, after frame_drop.hpp of the Android port of TOCA Race Driver, with a second way to tell where a picture starts: The Fast and the
 Furious always shows the same buffer and copies each finished picture into it. The game itself always runs in full; only draws into buffers that it
-draws anew for every picture are left out, two pictures in a row at most, and the screen repeats the last one. It starts after three late fields in a
-row, on more than four logical processors only when the drawing itself is behind, and never for a while after the game has read from the picture
-memory. If the game stays behind for two seconds all the same, a second with and one without are compared, and where it gains less than 7 % it pauses.
+draws anew for every picture are left out, two pictures in a row at most, and the screen repeats the last one. It starts only when the game has been
+late in 150 of the last 180 fields, because the sound that waits covers shorter moments and an even picture is worth more there; on more than four
+logical processors the drawing itself has to be behind as well. Nothing is left out for a while after the game has read from the picture memory. Two
+seconds with and two without are compared, and where leaving out gains less than 10 % it pauses for half a minute.
 At a render scale chosen by itself the scale goes down first. The log counts the pictures left out. PS2_SKIP_PICTURES=0 never leaves one out,
 every:N leaves out every N-th for tests (also with PS2_THREADS=1, without a window). The way for games that turn pages is taken over from TOCA and
 has not been tried with a game here.
@@ -13,7 +14,7 @@ diff --git a/runtime/include/ps2/picture_skip.hpp b/runtime/include/ps2/picture_
 new file mode 100644
 --- /dev/null
 +++ b/runtime/include/ps2/picture_skip.hpp
-@@ -0,0 +1,162 @@
+@@ -0,0 +1,182 @@
 +// Leave out whole pictures while the computer is too slow, so that the game and its sound keep their speed.
 +// After frame_drop.hpp of the TOCA Android port, with a second way to tell where a picture starts.
 +// Left out are only draws into buffers that the game has drawn anew in every one of its last pictures: the next picture draws them again before
@@ -22,7 +23,8 @@ new file mode 100644
 +//   A game that turns pages (it shows two buffers in turn) starts a picture when it shows the other one.
 +//   A game that shows one buffer and copies each finished picture into it starts a picture with the first draw after that copy. The copy is carried out:
 +//   after a picture that was left out it brings the one before again.
-+// If the game stays behind all the same, one second with and one without are compared: where leaving out gains little, it stops for half a minute.
++// It starts only when the game has been behind for most of three seconds: a moment at the limit is covered by the sound that waits, and an even
++// picture is worth more there. Then two seconds with and two without are compared: where leaving out gains little, it stops for half a minute.
 +// PS2_SKIP_PICTURES=0 never leaves one out. every:N leaves out every N-th for tests, in runs without a window as well.
 +#pragma once
 +#include <array>
@@ -35,14 +37,16 @@ new file mode 100644
 +#include <thread>
 +
 +namespace ps2::picture_skip {
-+constexpr unsigned kLate = 3;         // fields in a row without a wait before the first picture goes
++constexpr unsigned kWindow = 180;     // the last fields that decide whether the game is behind at all
++constexpr unsigned kStart = 150;      // so many of them late: behind
++constexpr unsigned kStop = 36;        // fewer than so many: no longer
++constexpr unsigned kLate = 3;         // while behind: fields in a row without a wait before a picture goes
 +constexpr unsigned kVeryLate = 12;    // and before two in a row may go
 +constexpr unsigned kRegular = 16;     // pictures in a row that must have drawn a buffer
 +constexpr unsigned kAfterRead = 600;  // pictures without skipping after the game read from the picture memory
 +
-+constexpr unsigned kBehind = 120;     // fields late in a row, in spite of leaving out: see whether it helps
-+constexpr unsigned kTrial = 60;       // pictures timed with and without
-+constexpr double kGain = 0.93;        // the time with it has to be below this share of the time without
++constexpr unsigned kTrial = 120;      // pictures timed with and without
++constexpr double kGain = 0.90;        // the time with it has to be below this share of the time without
 +constexpr unsigned kPause = 1800;     // pictures until the next try, and between two trials
 +
 +inline double clock_ms() { return std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now().time_since_epoch()).count(); }
@@ -50,7 +54,12 @@ new file mode 100644
 +
 +inline bool active = false, few_processors = false;
 +inline unsigned every = 0;
-+inline std::atomic<unsigned> late{0};    // set by the emulation once per field
++inline std::atomic<unsigned> late{0};    // both set by the emulation once per field
++inline std::atomic<bool> behind{false};
++
++// Belongs to the emulation thread.
++inline std::array<bool, kWindow> was_late{};
++inline unsigned next_field = 0, late_fields = 0;
 +
 +// Everything below belongs to the drawing thread.
 +inline std::uint32_t shows = 0, last_change = 0, waiting = 0;
@@ -71,7 +80,19 @@ new file mode 100644
 +
 +// The emulation finished a field. `waited`: it was early and had to wait for the clock or the sound. `off`: do not judge by this field.
 +inline void field(bool waited, bool off) {
-+    late.store(waited || off ? 0 : late.load(std::memory_order_relaxed) + 1, std::memory_order_relaxed);
++    if (off) {
++        was_late = {};
++        late_fields = 0;
++        behind.store(false, std::memory_order_relaxed);
++        late.store(0, std::memory_order_relaxed);
++        return;
++    }
++    late_fields += !waited - was_late[next_field];
++    was_late[next_field] = !waited;
++    next_field = (next_field + 1) % kWindow;
++    if (late_fields >= kStart) behind.store(true, std::memory_order_relaxed);
++    else if (late_fields < kStop) behind.store(false, std::memory_order_relaxed);
++    late.store(waited ? 0 : late.load(std::memory_order_relaxed) + 1, std::memory_order_relaxed);
 +}
 +
 +enum class Trial { none, with, without, passed };
@@ -81,7 +102,7 @@ new file mode 100644
 +
 +// Leaving out pictures cannot help a game whose own program is too slow for the processor.
 +inline void judge() {
-+    if (hold || late.load(std::memory_order_relaxed) < kBehind) {
++    if (hold || !behind.load(std::memory_order_relaxed)) {
 +        trial = Trial::none;
 +        return;
 +    }
@@ -105,7 +126,7 @@ new file mode 100644
 +inline bool decide() {
 +    if (every) return pictures % every == 0;
 +    if (hold) return --hold, false;
-+    if (trial == Trial::without || (!flips && steady < kRegular)) return false;
++    if (!behind.load(std::memory_order_relaxed) || trial == Trial::without || (!flips && steady < kRegular)) return false;
 +    const unsigned fields = late.load(std::memory_order_relaxed);
 +    // With processors to spare the drawing itself has to be behind: otherwise leaving it out gains nothing.
 +    if (fields < kLate || (!few_processors && waiting < 2)) return false;

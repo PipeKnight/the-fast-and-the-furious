@@ -85,37 +85,47 @@ on each system and compared the contents. Game data was not involved.
 **Possible defect.** While the introduction shows subtitles, a faint grey
 strip is visible below the letterboxed picture. Not compared with the original.
 
-**Speed.** In the first Career race the game holds 60 FPS at 1x on eight
-efficiency cores of an i5-13500 and is just above it at 2x. On two of these
-cores it stays below 60. Measured on 24 December on an otherwise idle machine
-with an NVIDIA RTX 4000 SFF: 389 race frames, AVX2, speed limit off, two runs
-each, without the server's software picture.
+**Speed.** Measured on 25 December on an otherwise idle machine: first Career
+race from the start signal, 329 fields, build `d544196`, AVX2, no speed limit,
+slow efficiency cores of an i5-13500 and an NVIDIA RTX 4000 SFF Ada, one run
+each. The card showed the pictures itself, in a very small window. The game
+needs 60 a second; 1 % is the average of the slowest 1 %.
 
-| Build `d686d11` | Average FPS | 1 % low | Frames over 16.7 ms |
-|---|---|---|---|
-| 1x, 8 cores | 81.6 / 79.9 | 58.1 / 58.2 | 1 / 1 |
-| 1x, 2 cores | 54.1 / 54.4 | 35.9 / 37.0 | 272 / 273 |
-| 2x, 8 cores | 65.2 / 62.6 | 50.3 / 47.8 | 41 / 112 |
-| 2x, 2 cores | 44.2 / 43.4 | 30.6 / 29.0 | 370 / 359 |
-
-The same race on 25 December, now 1,239 frames from the start signal, at the
-game's own speed on an idle machine, with and without `picture-skip.patch`.
-100 % is 59.94 fields a second:
-
-| Cores, scale | Pictures left out | Speed | Slowest 5 % (fields a second) | Seconds below 58 fields |
+| Scale | 2 cores: average / 1 % | 4 cores | 8 cores | Card, ms a picture |
 |---|---|---|---|---|
-| 2, 1x, off | none | 99 / 99 % | 57.5 / 57.4 | 0 of 20 |
-| 2, 1x, on | 0 | 99 / 99 % | 57.9 / 56.1 | 0 of 20 |
-| 2, 2x, off | none | 97 / 98 % | 44.4 / 43.8 | 3 / 4 of 20, lowest 52 |
-| 2, 2x, on | 84 / 87 of 1,299 | 100 / 100 % | 46.6 / 46.6 | 0 of 20 |
-| 4 and 8, 1x and 2x, on | 0 | 100 to 101 % | 59.8 to 60.1 | 0 of 20 |
+| 1x | 73 / 46 | 108 / 95 | 114 / 99 | 3 to 4 |
+| 2x | 61 / 39 | 100 / 61 | 105 / 71 | 7 |
+| 3x | 49 / 32 | 60 / 39 | 60 / 39 | 12 to 13 |
+| 4x | 37 / 22 | 41 / 27 | 41 / 27 | 18 to 20 |
 
-Without the speed limit two cores reached 74 at 1x. This is a longer part of
-the race and a later build than in the first table, so the two do not compare.
-The patch got its check for a gain after this measurement (see below).
+At 3x and 4x the card is the limit from four cores on. Timing every command of
+80 pictures gave 12.5 to 13.4 ms at 3x and 18.6 to 19.2 at 4x, with the card's
+clock mostly at 2,265 MHz. At 1x and 2x the card lowers its clock, so those
+times say little about other cards.
 
-Build `b1a9d70`, before the later backend patches, gave 70 at 1x and 62 at 2x
-on eight cores, 50 and 41 on two. SSE4.1 was about as fast as AVX2 there and
+At the game's own speed on two cores, with and without `picture-skip.patch` as
+it was in `d544196` (it started after three late fields in a row):
+
+| Scale | Pictures left out | Average | Slowest 30 in a row |
+|---|---|---|---|
+| 2x, off | none | 59.7 / 59.6 | 55.8 / 55.0 |
+| 2x, on | 13 / 13 of 499 | 60.1 / 59.8 | 59.5 / 59.1 |
+| 3x, off | none | 49.2 | 41.0 |
+| 3x, on | 171 of 499 | 57.6 | 51.5 |
+
+At 2x that gains nothing worth an uneven picture, at 3x 17 %. So the patch now
+starts only when 150 of the last 180 fields were late. Put through this rule,
+the recorded 2x runs never reach it (at most 131), the 3x run does after 157
+fields. The new rule itself has only been run on a busy machine, on two cores
+over 940 fields: at 3x it left out 337 of 999 pictures and went from 36 to 43
+fields a second. At 2x and 1x, too slow there because of the other work, it
+tried, gained too little and paused (41 and 13 left out). On eight cores at 1x
+it left out nothing.
+
+Figures before `d544196` were too low: without a visible window every picture
+was copied back from the card. On a busy machine that cost about a fifth at 2x
+and 4x, more at 3x and nothing at 1x. The older table gave 82 (1x) and 65 (2x)
+on eight cores, 54 and 44 on two. SSE4.1 was about as fast as AVX2 there and
 SSE2 10 to 17 % slower. Other races, other graphics cards and the slowdown
 right after loading have not been measured.
 
@@ -131,8 +141,7 @@ right after loading have not been measured.
 
 - `frame-log-card-time.patch` and `no-picture-copy.patch` are test aids: the
   graphics chip's own time in the frame log, and window runs without a screen
-  that do not copy every picture back from the card. All figures above were
-  taken with that copy, which a real window does not need.
+  that do not copy every picture back from the card.
 
 - `vu1-add-immediate-guard.patch` makes sums with the VU1's I register drop
   the bits the console's adder drops. Without it dark surfaces lit up in WRC 3.
@@ -151,12 +160,10 @@ right after loading have not been measured.
   and every other one repeats the picture before.
   A drawn picture after one that was left out can differ slightly from a full
   run at speed, because the game's motion blur uses the last drawn picture.
-  If the game stays behind anyway, the patch compares a second with and one
-  without, and pauses for half a minute where it gains less than 7 %. That
-  rule was tried on a made-up computer in a test program: fast ones left out
-  nothing, a slow drawing part was helped, and a game program too slow by
-  itself went back to all but 3 % of its pictures. Computers slower than the
-  two cores above have not been measured.
+  Two seconds with and two without are compared, and it pauses for half a
+  minute where it gains less than 10 %. On a made-up computer in a test
+  program, fast ones left out nothing, slow drawing was helped, and a game
+  program too slow by itself kept 96 % of its pictures.
 
 **Windows package under Wine.** With the packaged Python, Clang, CMake and
 Ninja for Windows, the package contents built the game from the real disc in 25

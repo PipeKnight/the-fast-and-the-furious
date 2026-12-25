@@ -42,15 +42,23 @@ Memory card, keys, quick saves and logs are kept in the data folder:
 `%LOCALAPPDATA%\FastFuriousRecomp`, `~/.local/share/FastFuriousRecomp` or
 `~/Library/Application Support/FastFuriousRecomp`.
 
-**Speed.** The game needs 60 pictures a second. With eight slow processor cores
-(efficiency cores of an i5-13500) and a strong graphics card the first race
-keeps full speed at 1x and 2x. With only two of them it runs at 99 % at 1x.
-At 2x it needs to leave out some pictures there to keep its speed: about one
-in 15 over the race. Weak graphics cards have not been measured.
+**Speed.** The game needs 60 pictures a second. Measured in the first race on
+slow processor cores (efficiency cores of an i5-13500) with a strong graphics
+card (RTX 4000 SFF Ada), pictures a second without the speed limit:
 
-**Slow computers.** From 0.1.1 on, when the computer cannot keep up, the game
-leaves out pictures instead of running in slow motion. Game and sound go on in
-full. The log counts the pictures; `PS2_SKIP_PICTURES=0` turns this off.
+| Cores | 1x | 2x | 3x | 4x |
+|---|---|---|---|---|
+| 2 | 73 | 61 | 49 | 37 |
+| 4 | 108 | 100 | 60 | 41 |
+| 8 | 114 | 105 | 60 | 41 |
+
+3x and 4x need a very strong graphics card: this one works about 13 and 19 ms on a picture there, and 60 pictures a
+second leave 16.7. Weaker graphics cards have not been measured.
+
+**Slow computers.** From 0.1.1 on, when the computer stays too slow for three
+seconds, the game leaves out pictures instead of running in slow motion, as
+long as that helps clearly. Game and sound go on in full. The log counts the
+pictures; `PS2_SKIP_PICTURES=0` turns this off.
 
 ## Developing (Linux)
 
