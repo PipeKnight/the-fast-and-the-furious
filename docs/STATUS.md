@@ -178,13 +178,25 @@ right after loading have not been measured.
 - `strip-blocks.patch`, with `setup-pixels.patch` and `draw-shortcuts.patch`
   before it, comes from the WRC 3 port, without its widescreen part. It sets
   up triangle strips eight triangles at a time on the way to the graphics
-  card. 18.2 million triangles equal the scalar arithmetic. With the blocks on
-  the drawing thread needs 16 % fewer processor cycles at 1x and 19 % fewer at
-  2x (four runs each way in the first race, counted against the instructions
-  of the emulation, because the machine was busy; the two groups do not
-  overlap). The other threads need as much as before. Whether that gives more
-  pictures a second has not been measured on an idle machine. The other two
-  patches were on in both groups, so their own gain is not known.
+  card. 18.2 million triangles equal the scalar arithmetic. With the blocks
+  on the drawing thread needs 16 % fewer processor cycles at 1x and 19 %
+  fewer at 2x (four runs each way in the first race, counted against the
+  instructions of the emulation, because the machine was busy; the two
+  groups do not overlap; measured before the correction below). The other
+  threads need as much as before. Whether that gives more pictures a second
+  has not been measured on an idle machine. The other two patches were on in
+  both groups, so their own gain is not known. In the first race 78 % of all
+  shapes go through the blocks, in the garage 72 %. The first form here
+  (`138911d`, never released) had a fault, found in the Enthusia port: above
+  1x the first strip that read a picture just drawn was filtered wrongly.
+  `ps2striporder` fails with it at 2x, 3x and 4x and passes with the
+  corrected order. This game did not show the fault: seven scenes on the
+  graphics card at 2x and 3x (a race with nitrous, the toll gate, the race
+  result, the garage, the second car, the introduction, the main menu) equal
+  the build before the drawing patches with the old and with the corrected
+  order, 655 files at each scale. Counted at 2x, about 360,000 strips there
+  read a drawn picture, and the old order would have judged none of them
+  wrongly. So the proof of the correction is the test, not these scenes.
 
 - `host-uploads.patch` is now the form of 25 December, which also notices
   small slow uploads. With uploads slowed by force it changed over after two
@@ -199,13 +211,16 @@ right after loading have not been measured.
 **All of these together** (25 December, compared with the build before the
 drawing and shared patches): the first race on the graphics card at 1x and 2x,
 123 of 123 files each, and films, menus and garage in software, 986 of 986,
-are equal, sound and final state included. So are the runs with every third
-picture left out. A complete setup from the package contents in an empty
-folder left 103 vector programs ready, 95 from the race and the eight new
-routines, and the next start loaded all. Its race stopped at the same clock
-cycle as in 0.1.0 (47,677,553,133). The packaged runtime passed its check
-without game data. The Windows and macOS packages with this state have not
-been tried.
+are equal, sound and final state included. Software drawing never uses the
+strip blocks, so for them only the race and the seven scenes above count. So
+are the runs with every third picture left out. A complete setup from the
+package contents in an empty folder left 103 vector programs ready, 95 from
+the race and the eight new routines, and the next start loaded all. Its race
+stopped at the same clock cycle as in 0.1.0 (47,677,553,133). That setup still
+had the old order of the strip blocks; only the order and a test have changed
+since. The packaged runtime passed its check without game data with the
+corrected order. The Windows and macOS packages with this state have not been
+tried.
 
 **Windows package under Wine.** With the packaged Python, Clang, CMake and
 Ninja for Windows, the package contents built the game from the real disc in 25
