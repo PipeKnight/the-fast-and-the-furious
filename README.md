@@ -86,7 +86,9 @@ captures stay in `local/` and out of Git.
   The `upstream-*.patch` files bring in later MIT commits by ripsnort,
   exoteric33, Stilgear and AsuraSerph; each file names its commits.
 - [AntAir267's paused port](https://github.com/AntAir267/fast-and-furious-ps2-recompiled)
-  (The Unlicense): notes on the US disc. No code is used from it.
+  (The Unlicense): notes on the US disc. AntAir267 also found the table of the
+  13 small vector routines that the game swaps in while it runs (issue 1 here),
+  so that the setup can prepare all of them. No code is used from the port.
 - Achievements use [rcheevos](https://github.com/RetroAchievements/rcheevos)
   (MIT), which comes with the runtime.
 

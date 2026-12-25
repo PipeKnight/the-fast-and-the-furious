@@ -112,5 +112,23 @@ class Player(unittest.TestCase):
         self.assertNotEqual(version("9.9.9").returncode, 0)
 
 
+class Routines(unittest.TestCase):
+    def test_cut_from_program(self):
+        import desktop
+        base, size = 0x460000, 0x90000
+        body = bytes(range(256)) * (size // 256)
+        head = bytearray(84)
+        struct.pack_into("<I", head, 28, 52)
+        struct.pack_into("<H", head, 44, 1)
+        struct.pack_into("<8I", head, 52, 1, 84, base, base, size, size, 7, 16)
+        images = list(desktop.routine_images(bytes(head) + body))
+        self.assertEqual(len({name for name, _ in images}), 13)
+        for (name, image), (address, count) in zip(images, desktop.ROUTINES):
+            self.assertEqual(name, f"{address:x}_2A88.bin")
+            self.assertEqual(len(image), 16384)
+            self.assertEqual(image[0x2a88:0x2a88 + count * 8], body[address - base:address - base + count * 8])
+            self.assertFalse(any(image[:0x2a88]) or any(image[0x2a88 + count * 8:]))
+
+
 if __name__ == "__main__":
     unittest.main()

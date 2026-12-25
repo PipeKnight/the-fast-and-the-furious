@@ -150,6 +150,16 @@ right after loading have not been measured.
   the exact model with SSE2, SSE4.1 and AVX2. Compiled and interpreted
   programs left the same pictures, sound and state.
 
+- **Swapped vector routines.** The game keeps 13 small VU1 routines and loads
+  them behind its main vector program at 0x2A88 or 0x3540 when it needs them
+  (table at 0x663F50, built by the game; found by AntAir267, checked here on
+  the disc and in a saved state). The race that the setup plays uses five. The
+  setup now also cuts all 13 from the player's boot program and compiles them
+  (`vu1-prepare-programs.patch`): the five get the same keys as in the race,
+  the other eight are new, and the next start loads all. Until then a missing
+  one ran in the slow interpreter at first. A whole setup with this step has
+  not been run yet, and no scene that uses the eight has been compared.
+
 - `picture-skip.patch` leaves out whole pictures while the computer is too
   slow; the game, its memory and its sound go on in full. With
   nothing to leave out, 241 race pictures on the graphics card, the sound and

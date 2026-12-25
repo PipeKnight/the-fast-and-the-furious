@@ -10,6 +10,7 @@ import os
 from pathlib import Path
 import re
 import shutil
+import struct
 import subprocess
 import sys
 import tempfile
@@ -88,7 +89,26 @@ def environment(slot, compiler, api="auto"):
     return env
 
 
-def warm(slot, command, compiler):
+# Vector routines that the game loads behind its main vector program as it needs them: address in the boot program and number of
+# instructions. The game builds this table itself when it starts. AntAir267 found it and what it is for; the first race uses only five.
+ROUTINES = ((0x4e6430, 84), (0x4e66d0, 188), (0x4e6cb0, 142), (0x4e7120, 144), (0x4e75a0, 146), (0x4e7a30, 20), (0x4e7ad0, 16),
+            (0x4e7b50, 24), (0x4e7c10, 198), (0x4e85d0, 102), (0x4e8240, 114), (0x4e8900, 74), (0x4e8b50, 272))
+ROUTINE_START = 0x2a88  # the first of two places in the vector unit; a compiled routine works at both
+
+
+def routine_images(program):
+    """The code memory of the vector unit with each routine alone in it, cut from the player's boot program."""
+    count, table = struct.unpack_from("<H", program, 44)[0], struct.unpack_from("<I", program, 28)[0]
+    parts = [struct.unpack_from("<8I", program, table + 32 * i) for i in range(count)]
+    for address, size in ROUTINES:
+        size *= 8
+        offset = next(p[1] + address - p[2] for p in parts if p[0] == 1 and p[2] <= address and address + size <= p[2] + p[4])
+        image = bytearray(16384)
+        image[ROUTINE_START:ROUTINE_START + size] = program[offset:offset + size]
+        yield f"{address:x}_{ROUTINE_START:04X}.bin", bytes(image)
+
+
+def warm(slot, command, compiler, program):
     """Compile the vector programs. The software renderer draws only now and then, so no graphics card is needed."""
     (slot / "vu").mkdir(exist_ok=True)
     env = environment(slot, compiler, "software")
@@ -102,6 +122,13 @@ def warm(slot, command, compiler):
                 if line.split("#")[0].strip():
                     presses += ["--press", line.split("#")[0].strip()]
         with tempfile.TemporaryDirectory(dir=slot) as temp:
+            if name == "prepare":
+                env["PS2_VU_PREPARE"] = str(Path(temp) / "routines")
+                Path(env["PS2_VU_PREPARE"]).mkdir()
+                for file, image in routine_images(program.read_bytes()):
+                    (Path(temp) / "routines" / file).write_bytes(image)
+            else:
+                env.pop("PS2_VU_PREPARE", None)
             log = slot / f"warm-{name}.log"
             with log.open("wb") as stream:
                 subprocess.run([*command, "--game-dir", temp, "--quick-dir", temp, "--no-record", "--misses", Path(temp) / "misses.txt",
@@ -167,7 +194,7 @@ def setup(args):
         raise RuntimeError("The game could not be built; the messages above say why")
     if (slot / "vu").exists():
         shutil.rmtree(slot / "vu")  # may hold a half-written library from an interrupted setup
-    warm(slot, runner_command(slot, info, image), compiler)
+    warm(slot, runner_command(slot, info, image), compiler, slot / "game" / program)
     files = [slot / RUNNER, slot / "game" / program, *(slot / "build").glob("*.dll"), *(slot / "vu").glob("*" + LIB)]
     part = slot / "ready.part"
     part.write_text(json.dumps({f.relative_to(slot).as_posix(): digest(f) for f in files}, indent=2))

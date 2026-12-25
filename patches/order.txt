@@ -97,5 +97,6 @@ quick-load-version-notice.patch
 test-skip-draw.patch
 frame-log-card-time.patch
 no-picture-copy.patch
+vu1-prepare-programs.patch
 picture-skip.patch
 host-uploads.patch
