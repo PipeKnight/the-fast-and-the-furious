@@ -95,4 +95,7 @@ vu1-processor-cleanup.patch
 vu1-add-immediate-guard.patch
 quick-load-version-notice.patch
 test-skip-draw.patch
+frame-log-card-time.patch
+no-picture-copy.patch
+picture-skip.patch
 host-uploads.patch

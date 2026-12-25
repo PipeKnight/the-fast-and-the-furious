@@ -1,0 +1,299 @@
+Leave out whole pictures while the computer is too slow, so that the game and its sound keep their speed
+
+By PipeKnight, after frame_drop.hpp of the Android port of TOCA Race Driver, with a second way to tell where a picture starts: The Fast and the
+Furious always shows the same buffer and copies each finished picture into it. The game itself always runs in full; only draws into buffers that it
+draws anew for every picture are left out, two pictures in a row at most, and the screen repeats the last one. It starts after three late fields in a
+row, on more than four logical processors only when the drawing itself is behind, and never for a while after the game has read from the picture
+memory. If the game stays behind for two seconds all the same, a second with and one without are compared, and where it gains less than 7 % it pauses.
+At a render scale chosen by itself the scale goes down first. The log counts the pictures left out. PS2_SKIP_PICTURES=0 never leaves one out,
+every:N leaves out every N-th for tests (also with PS2_THREADS=1, without a window). The way for games that turn pages is taken over from TOCA and
+has not been tried with a game here.
+
+diff --git a/runtime/include/ps2/picture_skip.hpp b/runtime/include/ps2/picture_skip.hpp
+new file mode 100644
+--- /dev/null
++++ b/runtime/include/ps2/picture_skip.hpp
+@@ -0,0 +1,162 @@
++// Leave out whole pictures while the computer is too slow, so that the game and its sound keep their speed.
++// After frame_drop.hpp of the TOCA Android port, with a second way to tell where a picture starts.
++// Left out are only draws into buffers that the game has drawn anew in every one of its last pictures: the next picture draws them again before
++// it uses them. Uploads, palettes and anything drawn now and then are always carried out. The game itself never sees the difference unless it reads the
++// picture back; after such a read nothing is left out for a while.
++//   A game that turns pages (it shows two buffers in turn) starts a picture when it shows the other one.
++//   A game that shows one buffer and copies each finished picture into it starts a picture with the first draw after that copy. The copy is carried out:
++//   after a picture that was left out it brings the one before again.
++// If the game stays behind all the same, one second with and one without are compared: where leaving out gains little, it stops for half a minute.
++// PS2_SKIP_PICTURES=0 never leaves one out. every:N leaves out every N-th for tests, in runs without a window as well.
++#pragma once
++#include <array>
++#include <atomic>
++#include <chrono>
++#include <cstdint>
++#include <cstdio>
++#include <cstdlib>
++#include <cstring>
++#include <thread>
++
++namespace ps2::picture_skip {
++constexpr unsigned kLate = 3;         // fields in a row without a wait before the first picture goes
++constexpr unsigned kVeryLate = 12;    // and before two in a row may go
++constexpr unsigned kRegular = 16;     // pictures in a row that must have drawn a buffer
++constexpr unsigned kAfterRead = 600;  // pictures without skipping after the game read from the picture memory
++
++constexpr unsigned kBehind = 120;     // fields late in a row, in spite of leaving out: see whether it helps
++constexpr unsigned kTrial = 60;       // pictures timed with and without
++constexpr double kGain = 0.93;        // the time with it has to be below this share of the time without
++constexpr unsigned kPause = 1800;     // pictures until the next try, and between two trials
++
++inline double clock_ms() { return std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now().time_since_epoch()).count(); }
++inline double (*now_ms)() = clock_ms;  // replaced by the test
++
++inline bool active = false, few_processors = false;
++inline unsigned every = 0;
++inline std::atomic<unsigned> late{0};    // set by the emulation once per field
++
++// Everything below belongs to the drawing thread.
++inline std::uint32_t shows = 0, last_change = 0, waiting = 0;
++inline unsigned buffer = ~0u, front_runs = 0, steady = 0, row = 0, hold = 0;
++inline bool flips = false, in_front = false, dropping = false;
++inline std::array<std::uint32_t, 512> shown_at{};  // by FBP
++inline std::array<bool, 512> stale{}, touched{};
++inline std::array<std::uint8_t, 512> regular{};
++inline std::uint64_t pictures = 0, dropped = 0, reported = 0;
++
++inline void start(bool window) {
++    const char *v = std::getenv("PS2_SKIP_PICTURES");
++    if (v && !std::strncmp(v, "every:", 6)) every = static_cast<unsigned>(std::atoi(v + 6));
++    active = every || (window && !(v && !std::strcmp(v, "0")));
++    const unsigned processors = std::thread::hardware_concurrency();
++    few_processors = processors && processors <= 4;
++}
++
++// The emulation finished a field. `waited`: it was early and had to wait for the clock or the sound. `off`: do not judge by this field.
++inline void field(bool waited, bool off) {
++    late.store(waited || off ? 0 : late.load(std::memory_order_relaxed) + 1, std::memory_order_relaxed);
++}
++
++enum class Trial { none, with, without, passed };
++inline Trial trial = Trial::none;
++inline unsigned trial_pictures = 0;
++inline double trial_from = 0, trial_with = 0;
++
++// Leaving out pictures cannot help a game whose own program is too slow for the processor.
++inline void judge() {
++    if (hold || late.load(std::memory_order_relaxed) < kBehind) {
++        trial = Trial::none;
++        return;
++    }
++    ++trial_pictures;
++    if (trial == Trial::none) {
++        trial = Trial::with, trial_pictures = 0, trial_from = now_ms();
++    } else if (trial == Trial::with && trial_pictures == kTrial) {
++        const double now = now_ms();
++        trial = Trial::without, trial_pictures = 0, trial_with = now - trial_from, trial_from = now;
++    } else if (trial == Trial::without && trial_pictures == kTrial) {
++        trial = Trial::passed, trial_pictures = 0;
++        if (trial_with > kGain * (now_ms() - trial_from)) {
++            trial = Trial::none, hold = kPause;
++            std::fprintf(stderr, "[video] leaving out pictures gained too little: none for the next %u pictures\n", kPause);
++        }
++    } else if (trial == Trial::passed && trial_pictures == kPause) {
++        trial = Trial::none;
++    }
++}
++
++inline bool decide() {
++    if (every) return pictures % every == 0;
++    if (hold) return --hold, false;
++    if (trial == Trial::without || (!flips && steady < kRegular)) return false;
++    const unsigned fields = late.load(std::memory_order_relaxed);
++    // With processors to spare the drawing itself has to be behind: otherwise leaving it out gains nothing.
++    if (fields < kLate || (!few_processors && waiting < 2)) return false;
++    return row == 0 || (row == 1 && fields >= kVeryLate);
++}
++
++inline void begin_picture() {
++    for (unsigned i = 0; i < 512; ++i) regular[i] = static_cast<std::uint8_t>(!touched[i] ? 0 : regular[i] < 255 ? regular[i] + 1 : 255);
++    touched = {};
++    ++pictures;
++    dropped += dropping;
++    row = dropping ? row + 1 : 0;
++    if (!every) judge();
++    dropping = decide();
++    if (!every && pictures % 600 == 0 && dropped != reported) {
++        std::fprintf(stderr, "[video] the computer is too slow: %llu of the last 600 pictures left out to keep the game's speed\n",
++                     static_cast<unsigned long long>(dropped - reported));
++        reported = dropped;
++    }
++}
++
++// One primitive is about to be drawn into the buffer of `frame` (FRAME of its context). True: leave it out.
++[[gnu::always_inline]] inline bool skip(std::uint64_t frame) {
++    const unsigned fbp = static_cast<unsigned>(frame) & 511u;
++    const bool front = shown_at[fbp] && shows - shown_at[fbp] < 16;
++    if (front && flips) {
++        touched[fbp] = true;
++        return stale[fbp] = dropping;
++    }
++    if (front) {
++        if (!in_front) in_front = true, ++front_runs;
++        return false;
++    }
++    if (in_front) {
++        in_front = false;
++        if (!flips) begin_picture();
++    }
++    touched[fbp] = true;
++    return dropping && regular[fbp] >= kRegular;
++}
++
++// The game hands over the picture in `fbp`; `queued` fields wait to be drawn, with this one. False: it was left out, keep the one on the screen.
++inline bool show(unsigned fbp, std::uint32_t queued) {
++    if (!active) return true;
++    fbp &= 511u;
++    waiting = queued;
++    ++shows;
++    shown_at[fbp] = shows;
++    steady = front_runs <= 1 ? steady + 1 : 0;  // a game that goes back and forth between the shown buffer and others: no safe start of a picture
++    front_runs = 0;
++    const bool good = !stale[fbp];
++    if (fbp != buffer) {
++        flips = shows > 1 && shows - last_change < 16;
++        last_change = shows;
++        buffer = fbp;
++        if (flips) begin_picture();
++    } else if (flips && shows - last_change >= 16) {
++        flips = dropping = false;
++        stale = {};
++        return true;
++    }
++    return good;
++}
++
++inline void read_back() { hold = kAfterRead; if (!every) dropping = false; }
++
++inline void report() {
++    if (active && pictures) std::fprintf(stderr, "[video] pictures left out: %llu of %llu\n", static_cast<unsigned long long>(dropped), static_cast<unsigned long long>(pictures));
++}
++}  // namespace ps2::picture_skip
+diff --git a/runtime/src/gs/gs.cpp b/runtime/src/gs/gs.cpp
+--- a/runtime/src/gs/gs.cpp
++++ b/runtime/src/gs/gs.cpp
+@@ -1,3 +1,4 @@
++#include "ps2/picture_skip.hpp"
+ #include "ps2/video.hpp"
+ #include "gs.hpp"
+ 
+@@ -810,7 +811,8 @@
+     const int needed = prim == 0 ? 1 : (prim == 1 || prim == 2 || prim == 6) ? 2 : prim == 7 ? 1 : 3;
+     if (s.count < needed) return;
+     if (draw) {
+-        if (!trace::any() || trace::draw(s, needed)) {
++        const bool left_out = picture_skip::active && picture_skip::skip(s.ctx[(((s.prmodecont & 1u) ? s.prim : s.prmode) >> 9) & 1u].frame);
++        if (!left_out && (!trace::any() || trace::draw(s, needed))) {
+             if (cpu_raster() && test_draws_now()) raster::draw(s, s.queue, needed);
+ #ifdef PS2_GPU
+             if (gpu_on()) gpu::draw(s, s.queue, needed);
+@@ -2002,7 +2004,7 @@
+ }
+ 
+ std::atomic<std::uint32_t> g_presented{0};
+-std::uint32_t g_posted_presents = 0;
++std::atomic<std::uint32_t> g_posted_presents{0};
+ 
+ std::atomic<std::uint32_t> g_idle_done{0};
+ 
+@@ -2085,7 +2087,7 @@
+             DisplayRegs regs;
+             std::memcpy(&regs, payload, sizeof regs);
+             g_present_frame = h.arg0;
+-            on_present(regs);
++            if (picture_skip::show(static_cast<unsigned>(regs.dispfb[regs.pmode & 1u ? 0 : 1]), g_posted_presents.load() - g_presented.load())) on_present(regs);
+             presented = true;
+             break;
+         }
+@@ -2096,6 +2098,7 @@
+             queue::notify(g_idle_done);
+             break;
+         case queue::kDownload: {
++            picture_skip::read_back();
+             std::uintptr_t target;
+             std::memcpy(&target, payload, sizeof target);
+             exact_download();
+@@ -2105,6 +2108,7 @@
+             break;
+         }
+         case queue::kDownloadTrip: {
++            picture_skip::read_back();
+ #ifdef PS2_GPU
+             trip::Payload p;
+             std::memcpy(&p, payload, sizeof p);
+@@ -2113,6 +2117,7 @@
+             break;
+         }
+         case queue::kDownloadAsync: {
++            picture_skip::read_back();
+             DownloadKey key;
+             std::memcpy(&key, payload, sizeof key);
+             std::vector<std::uint8_t> fresh(static_cast<std::size_t>(h.arg0) * 16);
+diff --git a/host/main.cpp b/host/main.cpp
+--- a/host/main.cpp
++++ b/host/main.cpp
+@@ -1,4 +1,5 @@
+ #include "crash.hpp"
++#include "ps2/picture_skip.hpp"
+ #include "ps2/crash.hpp"
+ #include "ps2/disc.hpp"
+ #include "ps2/disc_bundle.hpp"
+@@ -688,6 +689,7 @@
+     const std::string pictures = ps2::g_options.frames_dir;
+     ps2::g_options.frames_dir.clear();  // the emulation thread must not read the picture back itself
+     ps2::g_options.sync_pictures = true;
++    ps2::picture_skip::start(false);
+     ps2::start_render_thread();
+     if (!std::getenv("PS2_NO_VU_THREAD")) {
+         ps2::start_vu_thread();
+@@ -712,6 +714,7 @@
+     while (!done.load())
+         if (ps2::render_pending(false, pictures.empty() ? none : save, nullptr, 8.0) == ps2::Rendered::idle) ps2::wait_render_work(4);
+     emulation.join();
++    ps2::picture_skip::report();
+     std::fflush(nullptr);
+     std::_Exit(result);
+ }
+diff --git a/host/window.cpp b/host/window.cpp
+--- a/host/window.cpp
++++ b/host/window.cpp
+@@ -3,6 +3,7 @@
+ #include "big_stack_thread.hpp"
+ #include "stick_map.hpp"
+ 
++#include "ps2/picture_skip.hpp"
+ #include "ps2/system.hpp"
+ #include "ps2/vu_live.hpp"
+ 
+@@ -2456,6 +2457,8 @@
+         ps2::post_present();
+         const auto t1 = WaitLog::Clock::now();
+         pace();
++        // Auto scale goes from 2x to 1x by the slow pictures it sees, so it comes first.
++        ps2::picture_skip::field(WaitLog::ms(t1) > 0.3, no_limit() || g_menu_hold.load(std::memory_order_acquire) || (g_auto_scale.enabled && ps2::video_scale() == 2));
+         hold_for_menu();
+         if (ps2::hitch::on()) {  // PS2_HITCH_LOG=<ms>: a frame of the emulation thread that took long, and what it waited for (docs/hitches.md)
+             static auto last = WaitLog::Clock::now();
+@@ -2476,6 +2479,7 @@
+             waits().emulation_frame();
+         }
+     };
++    ps2::picture_skip::start(true);
+     ps2::start_render_thread();
+     if (!std::getenv("PS2_NO_VU_THREAD")) {
+         ps2::start_vu_thread();
+@@ -2520,6 +2524,7 @@
+         if (idle) waits().idle.store(waits().idle.load() + WaitLog::ms(t1));
+     }
+     emulation.join();
++    ps2::picture_skip::report();
+     ps2::flush_memory_card();
+     finish_audio();
+ #ifdef __APPLE__

@@ -98,6 +98,22 @@ each, without the server's software picture.
 | 2x, 8 cores | 65.2 / 62.6 | 50.3 / 47.8 | 41 / 112 |
 | 2x, 2 cores | 44.2 / 43.4 | 30.6 / 29.0 | 370 / 359 |
 
+The same race on 25 December, now 1,239 frames from the start signal, at the
+game's own speed on an idle machine, with and without `picture-skip.patch`.
+100 % is 59.94 fields a second:
+
+| Cores, scale | Pictures left out | Speed | Slowest 5 % (fields a second) | Seconds below 58 fields |
+|---|---|---|---|---|
+| 2, 1x, off | none | 99 / 99 % | 57.5 / 57.4 | 0 of 20 |
+| 2, 1x, on | 0 | 99 / 99 % | 57.9 / 56.1 | 0 of 20 |
+| 2, 2x, off | none | 97 / 98 % | 44.4 / 43.8 | 3 / 4 of 20, lowest 52 |
+| 2, 2x, on | 84 / 87 of 1,299 | 100 / 100 % | 46.6 / 46.6 | 0 of 20 |
+| 4 and 8, 1x and 2x, on | 0 | 100 to 101 % | 59.8 to 60.1 | 0 of 20 |
+
+Without the speed limit two cores reached 74 at 1x. This is a longer part of
+the race and a later build than in the first table, so the two do not compare.
+The patch got its check for a gain after this measurement (see below).
+
 Build `b1a9d70`, before the later backend patches, gave 70 at 1x and 62 at 2x
 on eight cores, 50 and 41 on two. SSE4.1 was about as fast as AVX2 there and
 SSE2 10 to 17 % slower. Other races, other graphics cards and the slowdown
@@ -113,12 +129,34 @@ right after loading have not been measured.
 - Compiled vector programs left the same state as the interpreter in all
   compared random runs, with SSE2, SSE4.1 and AVX2.
 
+- `frame-log-card-time.patch` and `no-picture-copy.patch` are test aids: the
+  graphics chip's own time in the frame log, and window runs without a screen
+  that do not copy every picture back from the card. All figures above were
+  taken with that copy, which a real window does not need.
+
 - `vu1-add-immediate-guard.patch` makes sums with the VU1's I register drop
   the bits the console's adder drops. Without it dark surfaces lit up in WRC 3.
   Here no pixel changed in the compared pictures of the first race and the
   garage, and no dark area was lit up before or after. Two million sums equal
   the exact model with SSE2, SSE4.1 and AVX2. Compiled and interpreted
   programs left the same pictures, sound and state.
+
+- `picture-skip.patch` leaves out whole pictures while the computer is too
+  slow; the game, its memory and its sound go on in full. With
+  nothing to leave out, 241 race pictures on the graphics card, the sound and
+  the whole state equal release 0.1.0. With every third picture left out by
+  force, sound and game memory stay equal in the race, the garage, the films
+  and the menus; in the race also with every second one. In the garage (drawn
+  in software, like the films and menus) every drawn picture is exact
+  and every other one repeats the picture before.
+  A drawn picture after one that was left out can differ slightly from a full
+  run at speed, because the game's motion blur uses the last drawn picture.
+  If the game stays behind anyway, the patch compares a second with and one
+  without, and pauses for half a minute where it gains less than 7 %. That
+  rule was tried on a made-up computer in a test program: fast ones left out
+  nothing, a slow drawing part was helped, and a game program too slow by
+  itself went back to all but 3 % of its pictures. Computers slower than the
+  two cores above have not been measured.
 
 **Windows package under Wine.** With the packaged Python, Clang, CMake and
 Ninja for Windows, the package contents built the game from the real disc in 25

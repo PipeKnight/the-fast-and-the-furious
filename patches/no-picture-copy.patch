@@ -1,0 +1,21 @@
+PS2_NO_SDL_PICTURE=2: do not copy the pictures back from the card either (a test aid)
+
+By PipeKnight. Without a screen every finished picture is copied back from the card for SDL, 18 MB at 4x, and the drawing thread waits for the submit
+thread to do so. A real window has neither. Setting 1 (no-sdl-picture.patch) leaves out only SDL's part. Nothing changes without the setting.
+
+diff --git a/runtime/src/gs/gpu/gpu.cpp b/runtime/src/gs/gpu/gpu.cpp
+--- a/runtime/src/gs/gpu/gpu.cpp
++++ b/runtime/src/gs/gpu/gpu.cpp
+@@ -7436,6 +7436,12 @@
+         push_display(src, 0, param, read.height);
+         submit();
+     };
++    // PS2_NO_SDL_PICTURE=2 (a test aid): the picture is drawn, but not copied back from the card, like in a window that the card shows itself.
++    static const bool no_copy = os::env("PS2_NO_SDL_PICTURE") == "2";
++    if (no_copy) {
++        draw_picture();
++        return false;
++    }
+     const bool overlap = newest && g_scale >= 3 && post::enabled();
+     if (overlap) draw_picture();
+     if (newest) {

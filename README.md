@@ -44,8 +44,13 @@ Memory card, keys, quick saves and logs are kept in the data folder:
 
 **Speed.** The game needs 60 pictures a second. With eight slow processor cores
 (efficiency cores of an i5-13500) and a strong graphics card the first race
-reached 80 at 1x and 63 at 2x. With only two of them it reached 54 at 1x, so
-it ran about 10 % too slowly. Weak graphics cards have not been measured.
+keeps full speed at 1x and 2x. With only two of them it runs at 99 % at 1x.
+At 2x it needs to leave out some pictures there to keep its speed: about one
+in 15 over the race. Weak graphics cards have not been measured.
+
+**Slow computers.** From 0.1.1 on, when the computer cannot keep up, the game
+leaves out pictures instead of running in slow motion. Game and sound go on in
+full. The log counts the pictures; `PS2_SKIP_PICTURES=0` turns this off.
 
 ## Developing (Linux)
 
