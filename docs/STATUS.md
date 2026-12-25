@@ -198,10 +198,13 @@ right after loading have not been measured.
   read a drawn picture, and the old order would have judged none of them
   wrongly. So the proof of the correction is the test, not these scenes.
 
-- `host-uploads.patch` is now the form of 25 December, which also notices
-  small slow uploads. With uploads slowed by force it changed over after two
-  in a row and gave the same pictures. The fault itself has not been seen in
-  this game.
+- `host-uploads.patch` is now the form from the Battle Gear 3 port that also
+  notices small slow uploads and moves the textures too. In the first race on
+  the graphics card at 1x and 2x, 123 of 123 files each equal the build before:
+  in a normal run, with textures slowed by force from the first one on (it
+  changed over after 41 and 60 of them) and with ordinary memory from the
+  start. The fault itself has not been seen in this game, and its speed after
+  a change has not been measured here.
 
 - `sound-driver.patch`, `silent-clock.patch` and `fullscreen-guard.patch`
   come from the sibling ports: the game starts without a usable sound driver,
@@ -212,8 +215,8 @@ right after loading have not been measured.
 drawing and shared patches): the first race on the graphics card at 1x and 2x,
 123 of 123 files each, and films, menus and garage in software, 986 of 986,
 are equal, sound and final state included. Software drawing never uses the
-strip blocks, so for them only the race and the seven scenes above count. So
-are the runs with every third picture left out. A complete setup from the
+strip blocks, so for them only the race and the seven scenes above count. The
+runs with every third picture left out are equal too. A complete setup from the
 package contents in an empty folder left 103 vector programs ready, 95 from
 the race and the eight new routines, and the next start loaded all. Its race
 stopped at the same clock cycle as in 0.1.0 (47,677,553,133). That setup still
