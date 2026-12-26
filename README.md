@@ -17,8 +17,8 @@ both programs; the original disc itself has not been tried.
 
 ## Download
 
-The current version is [0.1.1](https://github.com/PipeKnight/the-fast-and-the-furious/releases/tag/v0.1.1). It helps slow computers and starts
-quicker the first time; [what is new](docs/RELEASE-0.1.1.md).
+The current version is [0.1.2](https://github.com/PipeKnight/the-fast-and-the-furious/releases/tag/v0.1.2). Its setup also works on Linux
+systems without build tools and is meant for SteamOS too, which I could not try; [what is new](docs/RELEASE-0.1.2.md).
 
 | System | File | Needed first |
 | --- | --- | --- |
