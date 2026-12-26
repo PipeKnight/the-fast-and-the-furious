@@ -83,7 +83,7 @@ def main():
     if cache.exists() and (f"CMAKE_HOME_DIRECTORY:INTERNAL={source.as_posix()}\n" not in cache.read_text() or not (build / "build.ninja").exists()):
         shutil.rmtree(build)  # configured for another folder, or left by a failed compiler check
     configure = ["cmake", "-S", source, "-B", build, "-G", "Ninja", "-DCMAKE_BUILD_TYPE=Release", f"-DCMAKE_CXX_COMPILER={args.cxx}",
-                 f"-DCMAKE_CXX_FLAGS={FLAGS[simd]}", "-DCMAKE_REQUIRE_FIND_PACKAGE_SDL2=ON"]
+                 f"-DCMAKE_CXX_FLAGS={FLAGS[simd]}", "-DPS2_REQUIRE_SDL2=ON"]
     make = ["cmake", "--build", build, "-j", args.jobs, "--target"]
     if not cache.exists():
         run(*configure, "-DPS2_GENERATED=")
