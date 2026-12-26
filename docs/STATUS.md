@@ -85,6 +85,11 @@ drivers, Windows and macOS have not been tried. After a driver update the
 wait comes back once. Without a usable card the setup says so and still
 finishes.
 
+**Ending the setup early.** `tools/together.py`, from the WRC 3 port, starts
+the compiler and the unseen game so that they end together with the setup.
+Its test kills a made-up setup on Linux and finds nothing left. No complete
+setup has been run with it here yet, and no real Windows PC or Mac.
+
 **Packages.** [Run 51638108911](https://github.com/PipeKnight/the-fast-and-the-furious/actions/runs/51638108911)
 (24 December, `15ca9c9`) built the Windows, Linux and macOS packages, started
 their entry points, built and ran the packaged runtime with a made-up program
@@ -111,7 +116,15 @@ needs 60 a second; 1 % is the average of the slowest 1 %.
 | 3x | 49 / 32 | 60 / 39 | 60 / 39 | 12 to 13 |
 | 4x | 37 / 22 | 41 / 27 | 41 / 27 | 18 to 20 |
 
-At 3x and 4x the card is the limit from four cores on. Timing every command of
+At 3x and 4x the card is the limit from four cores on. The 3x and 4x figures
+are probably too low: this was a virtual screen, and there the graphics driver
+keeps the thread that sends the work waiting for each picture. A profile of 26
+December shows it at 3x with a window (about a third of that thread's time)
+and not without one. How much faster a real screen is has not been measured.
+A picture at 3x then took, in processor cycles counted as time at 3.5 GHz on
+the same slow cores: vector programs and game program 13 to 14 ms each,
+drawing thread 10.5 ms (12.2 before `strip-blocks.patch`), sending thread
+about 14 ms with that waiting, 8 to 9 without. Timing every command of
 80 pictures gave 12.5 to 13.4 ms at 3x and 18.6 to 19.2 at 4x, with the card's
 clock mostly at 2,265 MHz. At 1x and 2x the card lowers its clock, so those
 times say little about other cards.
@@ -251,6 +264,30 @@ and three libraries had been put in place before, with their checksums
 verified. The EXE itself needs .NET and was not started there.
 
 **Launcher profile.** See [LAUNCHER.md](LAUNCHER.md).
+
+**Release 0.1.1** (`8d7ae65`, 26 December). The finished AppImage was tested
+on Linux with the real disc before it was published:
+
+- *Empty home folder:* checksums, profile, tools and runtime sources equal to
+  the commit, a wrong file refused, the setup with 103 vector programs and the
+  graphics card prepared, 19 minutes on four shared cores, and a start with
+  every choice of the launcher profile.
+- *Over a folder set up by the published 0.1.0,* with the card of the won
+  race, a changed key and a saved state written by 0.1.0's program: the old
+  build was replaced, and all of them stayed the same byte for byte, also
+  after playing.
+- *In a window on the graphics card,* in that folder, at 2x, pictures looked
+  at: the state of 0.1.0 loads with F8, the changed key accelerates, nitrous
+  and the pause menu work, and the saved profile loads up to the loading
+  screen of Career Mode.
+- In turns in the same window 0.1.0 and 0.1.1 were equally fast: 11 to 13
+  pictures a second at 1280x960 and 60 at 320x240. The virtual screen shows
+  large windows slowly.
+
+Not part of it: the Windows and macOS packages with a disc, sound by ear and a
+real controller. When the display server ends before the game has closed, the
+game reports a crash while it closes; seen only when the test ended them in
+that order.
 
 **Release 0.1.0** (`d3c446f`, 25 December). The published AppImage was tested
 on Linux with the real disc and an empty data folder: checksums, runtime

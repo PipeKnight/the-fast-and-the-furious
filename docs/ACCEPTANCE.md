@@ -18,6 +18,7 @@ Checked items refer to runs described in STATUS.md.
 - [x] Setup from the package contents on Linux
 - [x] Setup from the package contents with the Windows tools under Wine
 - [x] Setup and launcher profile with the release 0.1.0 AppImage; first race won with a build of the same sources
+- [x] The same with the release 0.1.1 AppImage, also over a 0.1.0 folder with its saves; race and menus looked at in a window
 - [ ] Setup on a real Windows PC and on macOS; setup with an original US disc
 - [x] Windows, Linux and macOS packages built and checked without game data
 - [ ] [Test by hand](HAND-TEST.md)

@@ -20,6 +20,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))  # an isolated Python d
 import backend
 from build import EXE, ROOT
 import disc as discs
+import together
 
 TITLE = "The Fast and the Furious"
 DATA = "FAST_FURIOUS_DATA"
@@ -131,10 +132,9 @@ def warm(slot, command, compiler, program):
                 env.pop("PS2_VU_PREPARE", None)
             log = slot / f"warm-{name}.log"
             with log.open("wb") as stream:
-                subprocess.run([*command, "--game-dir", temp, "--quick-dir", temp, "--no-record", "--misses", Path(temp) / "misses.txt",
-                                "--memcard", str(Path(temp) / "card.ps2"), "--rtc", "1798070400",  # one fixed clock for every setup
-                                "--frames", str(frames), *presses], env=env, stdout=stream, stderr=subprocess.STDOUT, check=True,
-                               timeout=3600)
+                together.run([*command, "--game-dir", temp, "--quick-dir", temp, "--no-record", "--misses", Path(temp) / "misses.txt",
+                              "--memcard", str(Path(temp) / "card.ps2"), "--rtc", "1798070400",  # one fixed clock for every setup
+                              "--frames", str(frames), *presses], env=env, stdout=stream, stderr=subprocess.STDOUT, timeout=3600)
             missed = (Path(temp) / "misses.txt").exists()
         text = log.read_text(errors="replace")
         if missed or f"stopped after {frames} frames" not in text or "frame limit reached" not in text:
@@ -157,8 +157,8 @@ def warm_card(slot, command, compiler, api="auto"):
     log = slot / "warm-card.log"
     try:
         with tempfile.TemporaryDirectory(dir=slot, ignore_cleanup_errors=True) as temp, log.open("wb") as stream:
-            subprocess.run([*command, "--game-dir", temp, "--quick-dir", temp, "--no-record", "--misses", Path(temp) / "misses.txt", "--window",
-                            "--frames", "2"], env=env, stdout=stream, stderr=subprocess.STDOUT, check=True, timeout=180)
+            together.run([*command, "--game-dir", temp, "--quick-dir", temp, "--no-record", "--misses", Path(temp) / "misses.txt", "--window",
+                          "--frames", "2"], env=env, stdout=stream, stderr=subprocess.STDOUT, timeout=180)
         ready = " on " in "".join(re.findall(r"^\[gpu\] .*", log.read_text(errors="replace"), re.M))
     except (OSError, subprocess.SubprocessError):
         ready = False
@@ -196,7 +196,7 @@ def setup(args):
     discs.prepare(source, slot / "game")
     (slot / "ready.json").unlink(missing_ok=True)
     progress(0.03, "Translating the game")
-    with subprocess.Popen([sys.executable, "-I", "-B", ROOT / "tools/build.py", "--work", slot, "--downloads", base / "downloads", "--jobs", str(args.jobs),
+    with together.started([sys.executable, "-I", "-B", ROOT / "tools/build.py", "--work", slot, "--downloads", base / "downloads", "--jobs", str(args.jobs),
                            "--cxx", compiler, "--cpu", args.cpu], stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
                           text=True, encoding="utf-8", errors="replace") as build:
         shown = 0.0
