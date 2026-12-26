@@ -23,15 +23,20 @@ quicker the first time; [what is new](docs/RELEASE-0.1.1.md).
 | System | File | Needed first |
 | --- | --- | --- |
 | Windows x64 | `FastFurious-Windows-x64.exe`, or the Easy Setup ZIP for RecompLauncher | nothing; the first start downloads the build tools, about 260 MB |
-| Linux x64 | `FastFurious-Linux-x64.AppImage` or `.tar.gz` | Python 3.10+, Clang, CMake, Ninja, curl, SDL2 development files |
-| macOS 15 or later, Apple Silicon | `FastFurious-macOS-arm64.dmg` | the same, for example `brew install cmake ninja sdl2` and Xcode's command line tools |
+| Linux x64 | `FastFurious-Linux-x64.AppImage` or `.tar.gz` | Python 3.10+ and curl; the first start downloads the build tools if the system lacks them |
+| macOS 15 or later, Apple Silicon | `FastFurious-macOS-arm64.dmg` | Python 3.10+, Clang, CMake, Ninja and SDL2, for example `brew install cmake ninja sdl2` and Xcode's command line tools |
 
 ## Playing
 
 Start the program and choose your disc image. The first start builds the game
 and plays the first race unseen, so that less has to be compiled while you
-play. That took 14 to 20 minutes on four busy processor cores. Later starts go
-straight to the game.
+play. That took 14 to 33 minutes on four busy processor cores. Later starts go
+straight to the game. If something fails, the newest file in the folder `logs`
+says why.
+
+A Linux system without Clang, CMake, Ninja and the SDL2 development files,
+such as SteamOS, downloads 320 MB of build tools into the data folder. They
+take 1.5 GB there and change nothing in the system.
 
 - **F1**, or Select and Start together, opens the menu: quick saves, picture,
   resolution, keys, quit.
@@ -92,6 +97,11 @@ captures stay in `local/` and out of Git.
   (The Unlicense): notes on the US disc. AntAir267 also found the table of the
   13 small vector routines that the game swaps in while it runs (issue 1 here),
   so that the setup can prepare all of them. No code is used from the port.
+- The build tools for Linux systems without any come from
+  [conda-forge](https://conda-forge.org) and are installed with
+  [micromamba](https://github.com/mamba-org/mamba). They are downloaded to the
+  player's computer and are not part of this project's files; each package
+  keeps its own licence.
 - Achievements use [rcheevos](https://github.com/RetroAchievements/rcheevos)
   (MIT), which comes with the runtime.
 

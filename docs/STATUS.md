@@ -87,8 +87,30 @@ finishes.
 
 **Ending the setup early.** `tools/together.py`, from the WRC 3 port, starts
 the compiler and the unseen game so that they end together with the setup.
-Its test kills a made-up setup on Linux and finds nothing left. No complete
-setup has been run with it here yet, and no real Windows PC or Mac.
+Its test kills a made-up setup on Linux and finds nothing left. Two complete
+setups ran with it on Linux (next point); no real Windows PC or Mac has.
+
+**Linux without build tools** (`tools/linux_tools.py`, from the Initial D:
+Special Stage port, after WRC: Rally Evolved). A system without Clang, CMake,
+Ninja or the SDL2 development files gets a locked set of packages in the data
+folder. Tried here with the real disc:
+
+- *With only the programs of a published SteamOS package list in reach* (and
+  without `ar`, which SteamOS has), no network and a space in the path: the
+  whole setup in 33 minutes on four shared cores, 103 vector programs and the
+  graphics card ready, no header of the test computer used. The packages and
+  the graphics runtime came from a copy. Then 4,200 frames in a window on an
+  NVIDIA card with the same programs; the 46 pictures, up to the makers'
+  logos, look right.
+- *On a system with its own tools:* no build tools fetched, 19 minutes, and
+  the second start used the finished build.
+- Both builds drew the same 30 pictures over the first 3,000 frames.
+- The installer is called a little differently since that setup, for data
+  folders with characters such as `:` or `[`. Installed again that way, all
+  19,262 files of the set are equal but for the folder's own name in them.
+
+A real SteamOS, its newer Python and AMD cards have not been tried, and the
+download itself was only tried in the Initial D port.
 
 **Packages.** [Run 51638108911](https://github.com/PipeKnight/the-fast-and-the-furious/actions/runs/51638108911)
 (24 December, `15ca9c9`) built the Windows, Linux and macOS packages, started
@@ -262,6 +284,14 @@ stopped after 9,700 pictures at the same clock cycle as on Linux
 a window through SDL. Wine lacks `curl.exe` and a real PowerShell, so the tools
 and three libraries had been put in place before, with their checksums
 verified. The EXE itself needs .NET and was not started there.
+
+**The Windows EXE and the disc.** In two of my other ports the EXE refused
+every right disc, so I checked this one: the published 0.1.1 EXE, on Windows
+11, with the first 41 MB of the real image extended to its full size. It
+recognises the disc, also on the way to the start, and refuses another game
+and a file that is no disc. The installation of the tools and the setup were
+not started. The package build now tests the EXE with a made-up disc whose
+directory has the same shape as the real one.
 
 **Launcher profile.** See [LAUNCHER.md](LAUNCHER.md).
 

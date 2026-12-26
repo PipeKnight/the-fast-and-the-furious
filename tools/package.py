@@ -28,7 +28,7 @@ APP_ID = "io.github.PipeKnight.FastFurious"
 PROFILE = ROOT / "recomplauncher.json"
 PACKAGING = ROOT / "packaging"
 FOLDERS = ("cmake", "runtime", "recomp", "host", "tests")  # of the runtime
-TOOLS = ("tools/backend.py", "tools/build.py", "tools/desktop.py", "tools/disc.py", "tools/together.py")
+TOOLS = ("tools/backend.py", "tools/build.py", "tools/desktop.py", "tools/disc.py", "tools/linux-sdk.explicit", "tools/linux_tools.py", "tools/together.py")
 
 
 def text(path):
@@ -97,7 +97,10 @@ def support(dest, work):
 
 
 def made_up_disc(path, name=b"SLUS_214.49"):
-    """The smallest image with this game's boot name. Its program is empty, so only the quick check accepts it."""
+    """A small image with this game's boot name. Its program is empty, so only the quick check accepts it. As on the real disc, the directory gives
+    its size in bytes, not in whole sectors, and SYSTEM.CNF lies far behind it: programs of my other ports refused the right disc for that."""
+    config_at = 3000
+
     def record(name, lba, size, flags=0):
         data = bytearray(33 + len(name) + (len(name) + 1) % 2)
         data[0], data[25], data[32] = len(data), flags, len(name)
@@ -108,11 +111,13 @@ def made_up_disc(path, name=b"SLUS_214.49"):
     config = b"BOOT2 = cdrom0:\\" + name + b";1\r\nVER = 1.01\r\nVMODE = NTSC\r\n"
     volume = bytearray(2048)
     volume[:6] = b"\x01CD001"
-    struct.pack_into("<I", volume, 80, 21)
-    volume[156:190] = record(b"\0", 18, 2048, 2)
-    folder = record(b"\0", 18, 2048, 2) + record(b"\1", 18, 2048, 2) + record(b"SYSTEM.CNF;1", 19, len(config)) + record(name + b";1", 20, 104)
-    path.write_bytes(bytes(16 * 2048) + bytes(volume) + bytes(2048) + b"".join(
-        part.ljust(2048, b"\0") for part in (folder, config, b"\x7fELF" + bytes(100))))
+    struct.pack_into("<I", volume, 80, config_at + 2)
+    files = record(b"SYSTEM.CNF;1", config_at, len(config)) + record(name + b";1", config_at + 1, 104)
+    size = 2 * len(record(b"\0", 0, 0)) + len(files)
+    volume[156:190] = record(b"\0", 18, size, 2)
+    folder = record(b"\0", 18, size, 2) + record(b"\1", 18, size, 2) + files
+    path.write_bytes(bytes(16 * 2048) + bytes(volume) + bytes(2048) + folder.ljust((config_at - 18) * 2048, b"\0") + b"".join(
+        part.ljust(2048, b"\0") for part in (config, b"\x7fELF" + bytes(100))))
     return path
 
 

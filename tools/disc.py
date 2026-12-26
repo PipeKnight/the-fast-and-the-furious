@@ -24,7 +24,7 @@ class Iso:
         self.length = Path(path).stat().st_size
         pvd = self.read(16, SECTOR)
         if pvd[:6] != b"\x01CD001":
-            raise ValueError("Not a plain 2048-byte-sector ISO 9660 image")
+            raise ValueError("This file is not a plain .iso disc image. Images in other forms, such as .chd, .cso or .bin, have to be converted to .iso first")
         self.volume = pvd[40:72].decode("ascii", "replace").strip()
         self.sectors = struct.unpack_from("<I", pvd, 80)[0]
         self.dates = pvd[813:830].decode("ascii", "replace")
