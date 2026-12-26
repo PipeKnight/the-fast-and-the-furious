@@ -8,8 +8,8 @@ import tempfile
 import zipfile
 
 GAME = "the-fast-and-the-furious"
-REV = "e5728d994ca47bf59c842d82a982723facb08b56"
-SHA256 = "9f58ad047316aa030200f508dd8a44da89cdb10b8d682828f88486bbc027bd28"
+REV = "ddd3c2110cc079006f69af309e74f1ad96fc8ba4"
+SHA256 = "e00c94ac3364752c0180a9ca114550fbf09d73d354231db301e72fb1cbfbfd16"
 ROOT = Path(__file__).resolve().parents[1]
 NAME = f"ps2-native-recomp-{REV}"
 
