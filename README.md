@@ -4,10 +4,10 @@ An independent port of *The Fast and the Furious* (Eutechnyx, 2006) for
 PlayStation 2. It translates the game on your computer from your own disc and
 runs it in a window. It works with the US disc, `SLUS-21449`.
 
-**Early version, not yet played by hand.** In automated tests on Linux the
+**Early version, hardly played by hand.** In automated tests on Linux the
 first Career race was won from power-on, its result saved, and a car and a part
-bought. Nobody has judged the picture on a screen, the sound or a controller
-yet, or tried a real Windows PC or Mac. See
+bought. One player reports that it runs well. Sound, films, controllers and a
+Mac still need someone to look and listen. See
 [what has been observed](docs/STATUS.md) and [open checks](docs/ACCEPTANCE.md).
 
 No game data is included. You need an `.iso` image of your own disc. Only a
@@ -17,7 +17,8 @@ both programs; the original disc itself has not been tried.
 
 ## Download
 
-[Version 0.1.0](https://github.com/PipeKnight/the-fast-and-the-furious/releases/tag/v0.1.0) came out on 25 December 2026.
+The current version is [0.1.1](https://github.com/PipeKnight/the-fast-and-the-furious/releases/tag/v0.1.1). It helps slow computers and starts
+quicker the first time; [what is new](docs/RELEASE-0.1.1.md).
 
 | System | File | Needed first |
 | --- | --- | --- |
@@ -29,7 +30,7 @@ both programs; the original disc itself has not been tried.
 
 Start the program and choose your disc image. The first start builds the game
 and plays the first race unseen, so that less has to be compiled while you
-play. That took 22 minutes on four busy processor cores. Later starts go
+play. That took 14 to 20 minutes on four busy processor cores. Later starts go
 straight to the game.
 
 - **F1**, or Select and Start together, opens the menu: quick saves, picture,
@@ -57,8 +58,9 @@ second leave 16.7. Weaker graphics cards have not been measured.
 
 **Slow computers.** From 0.1.1 on, when the computer stays too slow for three
 seconds, the game leaves out pictures instead of running in slow motion, as
-long as that helps clearly. Game and sound go on in full. The log counts the
-pictures; `PS2_SKIP_PICTURES=0` turns this off.
+long as that helps clearly. Game and sound go on in full, and the log counts
+the pictures. To turn this off, put a text file named `switches.txt` with the
+line `PS2_SKIP_PICTURES=0` into the data folder, next to `keys.ini`.
 
 ## Developing (Linux)
 

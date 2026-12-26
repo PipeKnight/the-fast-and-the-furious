@@ -7,12 +7,10 @@ graphics card and the package version.
 
 **You need**
 
-- The package: open the newest green run of the
-  [Packages workflow](https://github.com/PipeKnight/the-fast-and-the-furious/actions/workflows/packages.yml),
-  signed in to GitHub, and download the artifact for your system. On Windows
-  it is `FastFurious-Windows-X64`; unpack it and use
-  `FastFurious-Windows-x64.exe`. The program is not signed, so Windows may ask
-  before it starts.
+- The package for your system from the
+  [newest release](https://github.com/PipeKnight/the-fast-and-the-furious/releases/latest).
+  On Windows it is `FastFurious-Windows-x64.exe`. The program is not signed,
+  so Windows may ask before it starts.
 - The disc: an `.iso` of the US version, `SLUS-21449`. Say whether it is an
   original disc or a repack with a language menu. Only the repack has been
   tested so far.

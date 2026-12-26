@@ -88,7 +88,9 @@ finishes.
 **Packages.** [Run 51638108911](https://github.com/PipeKnight/the-fast-and-the-furious/actions/runs/51638108911)
 (24 December, `15ca9c9`) built the Windows, Linux and macOS packages, started
 their entry points, built and ran the packaged runtime with a made-up program
-on each system and compared the contents. Game data was not involved.
+on each system and compared the contents. Game data was not involved. The
+same checks passed on all three systems with `23a8cff` (26 December,
+[run 51876187144](https://github.com/PipeKnight/the-fast-and-the-furious/actions/runs/51876187144)).
 
 **Sound.** The guest writes sound during the race (mean -16.3 dB, peak
 -0.8 dB over 47.5 s). Only levels were measured. Nobody has listened to it.
@@ -181,6 +183,9 @@ right after loading have not been measured.
   and every other one repeats the picture before.
   A drawn picture after one that was left out can differ slightly from a full
   run at speed, because the game's motion blur uses the last drawn picture.
+  A player turns it off with `PS2_SKIP_PICTURES=0` in `switches.txt` in the
+  data folder; the program removes such variables from its environment, so
+  setting one before the start does nothing.
   Two seconds with and two without are compared, and it pauses for half a
   minute where it gains less than 10 %. On a made-up computer in a test
   program, fast ones left out nothing, slow drawing was helped, and a game
@@ -234,8 +239,7 @@ race stopped at the same clock cycle as in 0.1.0 (47,677,553,133). A second
 complete setup on 26 December, with the corrected strip blocks, the newer
 upload patch and the step for the graphics card, ended the same way although
 no graphics card could be found. The packaged runtime passed its check without
-game data with the corrected order. The Windows and macOS packages with this
-state have not been tried.
+game data with the corrected order.
 
 **Windows package under Wine.** With the packaged Python, Clang, CMake and
 Ninja for Windows, the package contents built the game from the real disc in 25
@@ -259,6 +263,8 @@ driver fault it works around has not been seen in this game.
 
 Reported by others, not verified here:
 
+- A player with a Core i7-12700K and a GeForce GTX 1080 Ti reports that the
+  game runs great at 2x and slows down a little at 3x.
 - AntAir267's port of `SLUS_214.49` (AntStation runtime) boots to the title,
   saves a profile and drives the first Career race at about 1.5 FPS with a
   software renderer. Movies are skipped and sound is unchecked.
