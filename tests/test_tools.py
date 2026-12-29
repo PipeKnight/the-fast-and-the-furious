@@ -99,7 +99,7 @@ class Input(unittest.TestCase):
                 with (slot / "part.log").open("wb") as log:
                     together.run(game, stdout=log)
             for name, start in (("version of the compiler", lambda: desktop.slot_for(slot, b"made up")), ("start of the game", play),
-                                ("part of the setup", part), ("choice of the processor", lambda: build.best_cpu(sys.executable))):
+                                ("part of the setup", part), ("choice of the processor", lambda: build.best_simd(sys.executable))):
                 with self.subTest(name), unittest.mock.patch.dict(os.environ, CXX=sys.executable), contextlib.redirect_stdout(io.StringIO()):
                     with unusable_input() as code:
                         self.assertIn(code, (6, 50))
