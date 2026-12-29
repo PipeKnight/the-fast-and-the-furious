@@ -399,6 +399,8 @@ server:
   finished `ps2run.exe` under Wine chose Vulkan on the NVIDIA card, once without
   the two DXC files and once with a Direct3D 12 that does not work. With DXC it
   still takes Direct3D 12.
+  `switches.txt` with `PS2_GPU_BACKEND=vulkan` or `dx12` picks by hand, seen in
+  both directions. Not run on a real Windows PC with a graphics card.
 
 - *First picture.* The start built the graphics programs of all four
   resolutions before it showed anything. Now it builds the chosen one, and the

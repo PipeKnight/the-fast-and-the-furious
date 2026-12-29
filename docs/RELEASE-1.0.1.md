@@ -55,6 +55,7 @@ Test programs did the rest on a Linux server without a real screen:
 ### Known limits
 
 - **I have not played it by hand.** One player reports that 0.1.0 runs well at 2× on a Core i7-12700K with a GeForce GTX 1080 Ti and slows down a little at 3×. Real controllers, sound, films, a real Windows PC with this version and a Mac still need someone to look and listen.
+- **The changes for Direct3D 12 and Vulkan have not run on a real Windows PC with a graphics card.** If the window stays black there, make a text file named `switches.txt` with the line `PS2_GPU_BACKEND=vulkan` and put it next to `keys.ini` in the data folder (its place is above, under Driving). If the game already uses Vulkan, write `PS2_GPU_BACKEND=dx12` instead; the newest file in the `logs` folder says which one it is, in the line that begins with "[gpu] graphics API". Please send me that file, also if the switch helps.
 - **AMD and Intel graphics cards, a real SteamOS and a Steam Deck are untested.** If it does not work for you there, please send me the newest file from the `logs` folder.
 - I only had a repacked US image to test with, one that starts with a language menu. Its English program differs from the original one in two bytes, the names of a file it opens. The setup accepts both programs, but I have not been able to try the original disc.
 - I have not driven races after the first one, and I have not tried multiplayer.
