@@ -92,7 +92,7 @@ def main():
             count = re.search(r"Direct3D 12 shaders so far: (\d+) from the disk, (\d+) from the compiler", text)
             if name.endswith("again") and count and (int(count[2]) or not int(count[1])):
                 raise SystemExit("The finished Direct3D 12 shaders were compiled again at the second start")
-        tests = ("ps2uploadtest", "ps2startsdltest", "ps2frameclocktest", "ps2shaderstoretest")
+        tests = ("ps2uploadtest", "ps2startsdltest", "ps2frameclocktest", "ps2shaderstoretest", "ps2alarmtest")
         subprocess.run(["cmake", "--build", work / "build", "-j", str(args.jobs), "--target", "ps2padtest", *tests], check=True)
         for test in tests:
             subprocess.run([work / ("build/" + test + desktop.EXE), *([work / "build"] if test == "ps2shaderstoretest" and os.name == "nt" else [])], cwd=work, check=True, timeout=120)
