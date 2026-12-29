@@ -6,6 +6,7 @@ This update fixes a **Windows start error**: with 1.0.0 the game may not start f
 - **The first picture comes sooner when the graphics driver has nothing stored yet,** as after a driver update. Before, the window stayed black until the graphics programs of all four resolutions were built. Now the game waits only for the resolution you chose and prepares the others while it is already running. If it still takes a moment, or if you change to a resolution that is not ready yet, a note says so.
 - **Windows keeps the finished graphics programs.** With Direct3D 12 they were compiled again at every start. Now they are kept after the first time and read from the disk.
 - **Windows, when Direct3D 12 does not start with Microsoft's newer shader compiler** or its files are missing: the game now tries Vulkan next. The old compiler that comes with Windows can need minutes.
+- **Windows, if the game still has to use that old compiler:** the start now builds only the resolution you chose. The first change to another one can then take longer. Nothing changes for everybody else.
 
 **After the update the setup runs once more,** which takes as long as the first time. Keep the ISO at hand. Memory card, keys, settings and quick saves stay.
 
