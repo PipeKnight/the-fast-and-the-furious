@@ -382,7 +382,10 @@ directory has the same shape as the real one.
 
 **Launcher profile.** See [LAUNCHER.md](LAUNCHER.md).
 
-**The finished files of version 1.0.1** (29 December, commit `f9be53c`), Linux:
+**Release 1.0.1** (`f9be53c`, 29 December,
+[run 52483840292](https://github.com/PipeKnight/the-fast-and-the-furious/actions/runs/52483840292)).
+The finished packages were tested with the real disc on Linux before they were
+published; the published files have the same checksums:
 
 - The tools and runtime sources in the AppImage, the tarball, the Windows EXE
   and the Mac ZIP come from that commit. Against 1.0.0 only the expected files
