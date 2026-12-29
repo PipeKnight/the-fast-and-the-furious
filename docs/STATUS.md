@@ -382,8 +382,23 @@ directory has the same shape as the real one.
 
 **Launcher profile.** See [LAUNCHER.md](LAUNCHER.md).
 
-**After 1.0.0** (28 December), Linux, NVIDIA card on a busy server, not
-released:
+**Work on version 1.0.1** (28 and 29 December), Linux, NVIDIA card on a busy
+server:
+
+- *Start from a launcher on Windows.* For `--direct` the Windows program closes
+  its own console. The number of the closed console input stayed behind and went
+  on to Python, which copies the input for every program whose output it
+  redirects. Windows then answers "[WinError 50] The request is not supported",
+  or error 6: the setup is complete, but the game does not start. Players
+  reported it for two of my other ports; the program is the same here. Now it
+  hands on an empty input, and every start in the tools names one. From the
+  Kaido Racer port, where the tests passed on Windows Server 2022 and 2025. A
+  test compiles the real `Launcher.cs` and starts it in four ways, on Windows
+  only; another one reads the source of all packaged tools and runs everywhere.
+- *Windows without DXC* (`old-compiler-last.patch` from the WRC 3 port). The
+  finished `ps2run.exe` under Wine chose Vulkan on the NVIDIA card, once without
+  the two DXC files and once with a Direct3D 12 that does not work. With DXC it
+  still takes Direct3D 12.
 
 - *First picture.* The start built the graphics programs of all four
   resolutions before it showed anything. Now it builds the chosen one, and the
