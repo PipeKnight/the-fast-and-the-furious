@@ -238,6 +238,25 @@ about 14 ms with that waiting, 8 to 9 without. Timing every command of
 clock mostly at 2,265 MHz. At 1x and 2x the card lowers its clock, so those
 times say little about other cards.
 
+All these figures are from Linux, where two helper threads take work off the
+drawing thread: one builds the tile lists, one sends the work to the card. On
+Windows and macOS both are off unless `PS2_TILE_THREAD=1` and
+`PS2_GPU_SUBMIT_THREAD=1` are set. Release 1.0.1 on Linux with and without
+them, 240 pictures of the same race start, two runs each, processor cycles of
+the drawing thread for one picture in millions:
+
+| Scale | With helpers | Without, as on Windows |
+|---|---|---|
+| 1x | 24 / 24 | 40 / 43 |
+| 2x | 39 / 37 | 72 / 72 |
+| 3x | 60 / 61 | 111 / 104 |
+
+The server was busy, which raises all of these numbers (10.5 ms at 3.5 GHz in
+the quiet profile above are 37 million). What counts is the comparison: about
+1.8 times the work without the helpers, and 2.5 times the work at 3x as at 1x.
+So on Windows the drawing thread can be the limit at 2x and 3x on slow cores,
+where Linux is not. Not measured on Windows, where the driver differs too.
+
 At the game's own speed on two cores, with and without `picture-skip.patch` as
 it was in `d544196` (it started after three late fields in a row):
 
@@ -556,6 +575,9 @@ Reported by others, not verified here:
 
 - A player with a Core i7-12700K and a GeForce GTX 1080 Ti reports that the
   game runs great at 2x and slows down a little at 3x.
+  The card is the likelier limit: the faster one above needs 12.5 to 13.4 of
+  16.7 ms at 3x. The drawing thread is not ruled out. `PS2_FRAME_LOG=frames.txt`
+  in `switches.txt` would tell: its last column is the card's time.
 - AntAir267's port of `SLUS_214.49` (AntStation runtime) boots to the title,
   saves a profile and drives the first Career race at about 1.5 FPS with a
   software renderer. Movies are skipped and sound is unchecked.

@@ -73,6 +73,8 @@ card (RTX 4000 SFF Ada), pictures a second without the speed limit:
 3x and 4x need a very strong graphics card: this one works about 13 and 19 ms on a picture there, and 60 pictures a
 second leave 16.7. The 3x and 4x figures are probably too low, because the virtual screen of this test slowed the game
 down there. Weaker graphics cards have not been measured.
+These figures are from Linux. On Windows and macOS one thread does the drawing work that Linux spreads over three, so slow
+processor cores probably reach less there, above all from 2x on.
 
 **Slow computers.** From 0.1.1 on, when the computer stays too slow for three
 seconds, the game leaves out pictures instead of running in slow motion, as
