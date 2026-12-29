@@ -24,7 +24,8 @@ def run(*command):
 
 def best_simd(compiler):
     """What the compiler reports for this computer; sse2 also stands for other processors."""
-    macros = subprocess.run([compiler, "-march=native", "-dM", "-E", "-x", "c++", os.devnull], capture_output=True, text=True).stdout
+    macros = subprocess.run([compiler, "-march=native", "-dM", "-E", "-x", "c++", os.devnull],
+                            stdin=subprocess.DEVNULL, capture_output=True, text=True).stdout
     return next((name for name, macro in (("avx2", "__AVX2__"), ("sse4.1", "__SSE4_1__"))
                  if re.search(rf"^#define {macro} 1$", macros, re.M)), "sse2")
 
@@ -45,7 +46,7 @@ def sync(source, target):
 def translate(tool, elf, output):
     fresh = output.with_name(output.name + ".new")
     shutil.rmtree(fresh, ignore_errors=True)
-    report = subprocess.run([tool, elf, "--out", fresh, "--stats"], text=True, stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
+    report = subprocess.run([tool, elf, "--out", fresh, "--stats"], text=True, stdin=subprocess.DEVNULL, stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
     (output.parent / "translation.txt").write_text(report.stdout)
     print(report.stdout[-1500:], flush=True)
     report.check_returncode()

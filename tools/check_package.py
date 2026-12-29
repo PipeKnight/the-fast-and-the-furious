@@ -76,7 +76,7 @@ def main():
         card.update(PS2_PEEK="101000,4", SDL_VIDEODRIVER="dummy", SDL_AUDIODRIVER="dummy", PS2_NO_SDL_PICTURE="1")
         if sys.platform == "darwin":
             card["PS2_SDL_RENDERER"] = "1"  # SDL has no Metal window without a screen
-        for name, extra in (("own choice", {}), *((("software adapter", {"PS2_GPU_SOFTWARE_ADAPTER": "1"}),) if os.name == "nt" else ())):
+        for name, extra in (("own choice", {}), *(((name, {"PS2_GPU_SOFTWARE_ADAPTER": "1"}) for name in ("software adapter", "software adapter again")) if os.name == "nt" else ())):
             log = work / f"{name}.log"
             try:
                 with log.open("wb") as stream:
@@ -89,10 +89,13 @@ def main():
             print(f"Package: {name}: exit {code}", *(seen if extra else [line for line in seen if "adapter" in line or " on " in line or "software renderer" in line]), sep="\n  ")
             if not extra and (code or "[peek] 00101000: 00005AA5" not in text):
                 raise SystemExit(f"{name}: exit {code}\n{text[-4000:]}")
-        tests = ("ps2uploadtest", "ps2startsdltest", "ps2frameclocktest")
+            count = re.search(r"Direct3D 12 shaders so far: (\d+) from the disk, (\d+) from the compiler", text)
+            if name.endswith("again") and count and (int(count[2]) or not int(count[1])):
+                raise SystemExit("The finished Direct3D 12 shaders were compiled again at the second start")
+        tests = ("ps2uploadtest", "ps2startsdltest", "ps2frameclocktest", "ps2shaderstoretest")
         subprocess.run(["cmake", "--build", work / "build", "-j", str(args.jobs), "--target", "ps2padtest", *tests], check=True)
         for test in tests:
-            subprocess.run([work / ("build/" + test + desktop.EXE)], cwd=work, check=True, timeout=120)
+            subprocess.run([work / ("build/" + test + desktop.EXE), *([work / "build"] if test == "ps2shaderstoretest" and os.name == "nt" else [])], cwd=work, check=True, timeout=120)
         for layout in ("classic", "racing-triggers", "wheel"):
             subprocess.run([work / ("build/ps2padtest" + desktop.EXE)], cwd=work, check=True, timeout=120, stdout=subprocess.DEVNULL,
                            env=dict(env, PS2_PAD_PROFILE=layout))
