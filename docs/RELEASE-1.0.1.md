@@ -41,7 +41,7 @@ E, Q, X, F and M follow the game's own controller page; I have not seen their ef
 
 The quick menu holds quick saves, picture, resolution, keys and quit. For analog triggers, launch with `--controls racing-triggers`. Wheel input is available with `--controls wheel`; I have not tried it in this game.
 
-When the computer stays too slow for three seconds, the game leaves out pictures instead of running in slow motion. If you would rather see every picture, make a text file named `switches.txt` with the line `PS2_SKIP_PICTURES=0` and put it next to `keys.ini` in the data folder: `%LOCALAPPDATA%\FastFuriousRecomp` on Windows, `~/.local/share/FastFuriousRecomp` on Linux or `~/Library/Application Support/FastFuriousRecomp` on macOS. A lower resolution in the quick menu often helps more.
+When the computer stays too slow for three seconds, the game leaves out pictures instead of running in slow motion. If you would rather see every picture, make a text file named `switches.txt` with the line `PS2_SKIP_PICTURES=0` and put it next to `keys.ini` in the data folder: `%LOCALAPPDATA%\FastFuriousRecomp` on Windows, `~/.local/share/FastFuriousRecomp` on Linux or `~/Library/Application Support/FastFuriousRecomp` on macOS. If you start the game from RecompLauncher, the data folder is `recompdata` inside the game's folder instead. A lower resolution in the quick menu often helps more.
 
 ### What I tested
 

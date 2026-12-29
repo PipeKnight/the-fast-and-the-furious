@@ -59,6 +59,7 @@ take 1.5 GB there and change nothing in the system.
 Memory card, keys, quick saves and logs are kept in the data folder:
 `%LOCALAPPDATA%\FastFuriousRecomp`, `~/.local/share/FastFuriousRecomp` or
 `~/Library/Application Support/FastFuriousRecomp`.
+RecompLauncher keeps them in `recompdata` inside the game's folder instead.
 
 **Speed.** The game needs 60 pictures a second. Measured in the first race on
 slow processor cores (efficiency cores of an i5-13500) with a strong graphics
