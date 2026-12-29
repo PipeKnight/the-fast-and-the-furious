@@ -382,6 +382,23 @@ directory has the same shape as the real one.
 
 **Launcher profile.** See [LAUNCHER.md](LAUNCHER.md).
 
+**The finished files of version 1.0.1** (29 December, commit `f9be53c`), Linux:
+
+- The tools and runtime sources in the AppImage, the tarball, the Windows EXE
+  and the Mac ZIP come from that commit. Against 1.0.0 only the expected files
+  differ; the launcher profile is the same. The DMG was not opened.
+- Update over a folder of 1.0.0: the setup ran again, card, keys and quick saves
+  stayed the same. Setup in an empty folder with an odd name, start with every
+  setting of the launcher profile.
+- First Career race, 10,480 frames, 1.0.0 twice and 1.0.1 once: sound and memory
+  card are the same byte for byte.
+- Window on an NVIDIA card: old profile and quick save loaded, driving, keys,
+  pause, and from 1x to 2x in the F1 menu during the race.
+- The EXE under Wine recognises the disc and refuses two other games and a file
+  that is no disc.
+- Not run: the game on a real Windows PC with a graphics card, the shorter start
+  with the old shader compiler FXC, a Mac.
+
 **Work on version 1.0.1** (28 and 29 December), Linux, NVIDIA card on a busy
 server:
 

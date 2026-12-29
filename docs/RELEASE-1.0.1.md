@@ -47,11 +47,19 @@ When the computer stays too slow for three seconds, the game leaves out pictures
 
 Nobody has yet tried the whole way from RecompLauncher into the game on a Windows PC that showed the error. A test program on GitHub's Windows machines starts the real Windows program of this port the way a launcher does and checks what it hands on. The same correction passed there in my Kaido Racer port.
 
-Test programs did the rest on a Linux server without a real screen:
+Test programs did the rest on a Linux server without a real screen. With the finished files of this version:
 
-- **The first Career race** from power-on to the saved result: all 262 pictures I kept and the memory card are identical to 1.0.0.
+- **The first Career race** from power-on to the saved result has exactly the same sound as in 1.0.0, and the memory card ends up the same.
+- **An update over a folder of 1.0.0:** the setup ran again, and the memory card, keys and quick saves stayed as they were. The old profile and a quick save of an earlier version load.
+- **A setup in an empty folder** with an odd name, then a start with every setting of the launcher profile.
+- **The window** on an NVIDIA RTX 4000 SFF Ada: menus, driving, the keys, pause, and a change from 1× to 2× in the F1 menu during a race. The pictures looked right.
+- **The Windows program under Wine** recognises the disc, starts the setup, and refuses other games and a file that is no disc. Wine cannot run the setup itself.
+
+With builds shortly before the finished files:
+
+- **The same race:** all 262 pictures I kept are identical to 1.0.0.
 - **The first picture** with nothing stored by the driver came after 4 to 5 seconds instead of 16 to 27 on a busy server with an NVIDIA RTX 4000 SFF Ada.
-- **The Windows program under Wine,** Direct3D 12 on a software card: after the setup nothing had to be compiled again. Without the newer shader compiler, and with Direct3D 12 not working, it chose Vulkan on the NVIDIA card. I have not seen the game in a window on a real Windows PC.
+- **The game's Windows build under Wine,** Direct3D 12 on a software card: after the setup nothing had to be compiled again. Without the newer shader compiler, and with Direct3D 12 not working, it chose Vulkan on the NVIDIA card. I have not seen the game in a window on a real Windows PC.
 
 ### Known limits
 
