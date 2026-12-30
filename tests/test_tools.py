@@ -21,6 +21,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
 import desktop
 import disc
+import tidy
 from package import made_up_disc
 
 
@@ -185,6 +186,70 @@ class Player(unittest.TestCase):
 
 
 class Package(unittest.TestCase):
+    def test_the_builds_own_files_go_only_if_the_game_runs_without_them(self):
+        with tempfile.TemporaryDirectory() as temp:
+            slot, revision = Path(temp), "0123456789abcdef"
+            built = [slot / n for n in ("generated/a.cpp", "src/runtime/a.cpp", "src-0123456789ab/a.cpp", "build/CMakeFiles/a.o", "build/libps2game.a", "build/.ninja_deps")]
+            stay = [slot / n for n in (desktop.RUNNER, "build/SDL2.dll", "build/shaders-dx12/a.bin", "build/mine.cpp", "src-ffff/mine.txt", "vu/a.dll", "game/SLUS_214.49")]
+            for file in (*built, *stay):
+                file.parent.mkdir(parents=True, exist_ok=True)
+                file.write_text(file.name)
+
+            def cut():
+                raise KeyboardInterrupt  # ended by force in the middle
+
+            def full():
+                raise OSError("no space")
+            for runs, after in ((lambda: False, built), (full, built), (cut, []), (lambda: not any(f.exists() for f in built), [])):
+                with contextlib.suppress(KeyboardInterrupt):
+                    self.assertEqual(tidy.build_files(slot, revision, runs), not after)
+                self.assertEqual([f for f in built if f.exists()], after)
+                self.assertEqual([f for f in stay if not f.exists() or f.read_text() != f.name], [])
+            self.assertFalse((slot / "spare").exists() or (slot / "spent").exists())
+
+    def test_only_downloaded_parts_of_the_tools_go(self):
+        lines = [line.split("\t") for line in tidy.LIST.read_text().splitlines()]
+        names = [line[1] for line in lines if line[0] == "part"]
+        self.assertTrue({"cmake", "ninja", "llvm-mingw/bin/clangd.exe", "llvm-mingw/i686-w64-mingw32"} <= set(names))
+        for needed in ("clang++.exe", "clang-23.exe", "ld.lld.exe", "libLLVM-23.dll", "libclang-cpp.dll", "x86_64-w64-mingw32-clang++.exe"):
+            self.assertNotIn("llvm-mingw/bin/" + needed, names)
+        self.assertFalse([n for n in names if "x86_64" in n or "*" in n or ".." in n or n.startswith("/")])
+
+        def tree(root):
+            files = {"llvm-mingw/bin/clang++.exe": "keep", "llvm-mingw/bin/clangd.exe": "tool", "llvm-mingw/bin/mine.exe": "keep", "llvm-mingw/python/a.py": "tool", "cmake/bin/cmake.exe": "tool",
+                     "cmake/share/a.txt": "tool", "ninja/ninja.exe": "tool", "python/python.exe": "keep"}
+            for name, text in files.items():
+                (root / "portable" / name).parent.mkdir(parents=True, exist_ok=True)
+                (root / "portable" / name).write_text(text)
+            for name in ("llvm-mingw", "cmake", "ninja"):
+                (root / "portable" / name / ".installed").write_text(name[0] * 64 + "\r\n")
+            (root / "downloads").mkdir()
+            (root / "downloads/a.zip").write_text("tool")
+            return files
+        with tempfile.TemporaryDirectory() as temp:
+            made = Path(temp) / "list.txt"
+            made.write_text("\n".join(["tool\tllvm-mingw\t" + "l" * 64, "part\tllvm-mingw/bin/clangd.exe\t4", "part\tllvm-mingw/python\t1\t" + tidy.listing([("a.py", 4)]),
+                                       "tool\tcmake\t" + "c" * 64, "part\tcmake\t2\t" + tidy.listing([("bin/cmake.exe", 4), ("share/a.txt", 4)]),
+                                       "tool\tninja\t" + "n" * 64, "part\tninja\t1\t" + tidy.listing([("ninja.exe", 4)]), "download\ta.zip\t4"]) + "\n")
+
+            def go(name, change):
+                root = Path(temp) / name
+                files = tree(root)
+                change(root)
+                with unittest.mock.patch.object(tidy, "LIST", made):
+                    tidy.tools(root / "portable", root / "downloads")
+                self.assertFalse((root / "portable/.tidy").exists())
+                self.assertEqual([n for n, t in files.items() if t == "keep" and not (root / "portable" / n).exists()], [])
+                return root, {n for n, t in files.items() if t == "tool" and (root / "portable" / n).exists()}
+            root, left = go("plain", lambda root: None)
+            self.assertEqual(left, set())
+            self.assertTrue((root / "portable/tidied.txt").is_file() and not (root / "downloads").exists())
+            # one file of the player in a folder keeps the folder; another version of a tool is left alone; so is a download of another size
+            root, left = go("mine", lambda root: ((root / "portable/cmake/share/mine.txt").write_text("x"), (root / "portable/llvm-mingw/python/mine.py").write_text("x"),
+                                                  (root / "portable/ninja/.installed").write_text("other"), (root / "downloads/a.zip").write_text("longer")))
+            self.assertEqual(left, {"llvm-mingw/python/a.py", "cmake/bin/cmake.exe", "cmake/share/a.txt", "ninja/ninja.exe"})
+            self.assertTrue((root / "downloads/a.zip").exists() and (root / "portable/cmake/share/mine.txt").exists() and not (root / "portable/tidied.txt").exists())
+
     def test_a_finished_build_moves_with_its_compiler(self):
         said = "clang version {}\nTarget: x86_64-w64-windows-gnu\nInstalledDir: {}/bin\nConfiguration file: {}/bin/x86_64-w64-windows-gnu.cfg\n"
 

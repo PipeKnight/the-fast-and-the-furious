@@ -21,6 +21,11 @@ class Report {
     [DllImport("kernel32.dll")] static extern IntPtr GetCurrentProcess();
     [DllImport("kernel32.dll", SetLastError = true)] static extern bool DuplicateHandle(IntPtr from, IntPtr handle, IntPtr to, out IntPtr copy, uint access, bool inherit, uint options);
     static void Main() {
+        string calls = Environment.GetEnvironmentVariable("CALLS"), tools = Environment.GetEnvironmentVariable("FAST_FURIOUS_TOOLS") ?? "all";
+        if (!String.IsNullOrEmpty(calls)) {
+            File.AppendAllText(calls, "game " + tools + "\\n");
+            Environment.Exit(tools == "tidied" && Environment.GetEnvironmentVariable("READY") != "1" ? 8 : 0);
+        }
         IntPtr me = GetCurrentProcess(), input = GetStdHandle(-10), copy;
         string result = input == IntPtr.Zero ? "none" : DuplicateHandle(me, input, me, out copy, 0, true, 2) ? "usable" : "error " + Marshal.GetLastWin32Error();
         File.WriteAllText(Environment.GetEnvironmentVariable("INPUT_REPORT"), result + ", handle " + input);
@@ -36,7 +41,7 @@ def main():
         (temp / "GameFolder.cs").write_bytes((ROOT / "packaging/GameFolder.cs").read_bytes())
         (temp / "Report.cs").write_text(REPORT)
         with zipfile.ZipFile(temp / "support.zip", "w") as archive:
-            archive.writestr("portable.ps1", "param($Dir)\nexit 0\n")
+            archive.writestr("portable.ps1", "param($Dir, [switch]$Play)\nif ($env:CALLS) { Add-Content -LiteralPath $env:CALLS \"tools $Play\" }\nexit 0\n")
         python, launcher = temp / "data/cache/portable/python/python.exe", temp / "launcher.exe"
         python.parent.mkdir(parents=True)
         (temp / "data/cache/portable/cmake/bin").mkdir(parents=True)
@@ -59,6 +64,16 @@ def main():
                 code = subprocess.Popen([str(launcher), "--disc", str(temp / "disc.iso"), "--data-dir", str(temp / "data"), mode], startupinfo=info,
                                         close_fds=not unusable, creationflags=flags, env=dict(os.environ, INPUT_REPORT=str(report))).wait(120)
                 results[name] = report.read_text() if report.is_file() else f"python was not started, exit {code}"
+        # After a finished setup only the tools for playing are looked after. When the game has to be compiled again, all of them come back.
+        tidied, calls = temp / "data/cache/portable/tidied.txt", temp / "calls.txt"
+        for name, ready, mode, wanted, stays in (("a finished game", "1", "--prepare", "tools True, game tidied", True), ("an update", "0", "--prepare", "tools True, game tidied, tools False, game all", False),
+                                                 ("a direct start without a finished game", "0", "--direct", "game tidied", True)):
+            tidied.write_text("test")
+            calls.unlink(missing_ok=True)
+            subprocess.run([str(launcher), "--disc", str(temp / "disc.iso"), "--data-dir", str(temp / "data"), mode], stdin=subprocess.DEVNULL, timeout=120,
+                           env=dict(os.environ, CALLS=str(calls), READY=ready))
+            seen = ", ".join(calls.read_text(encoding="utf-8-sig").split("\n")).strip(", ")
+            results[name] = ("usable, " if seen == wanted and tidied.exists() == stays else "wrong, ") + seen
         print((temp / "said.txt").read_text(errors="replace"))
     for name, result in results.items():
         print(f"{name}: {result}")

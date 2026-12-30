@@ -57,7 +57,8 @@ take 1.5 GB there and change nothing in the system.
 - `--help` lists every option.
 
 **The data folder** holds everything of the game: memory card, keys, quick
-saves, logs, the build tools and the compiled game, about 1.5 GB. Deleting it
+saves, logs, the compiler and the compiled game. On Windows it takes about
+0.5 GB after the setup, which needs 2.5 GB free while it runs. Deleting it
 removes the game. The program says at the start where it is.
 
 - **Windows, from 1.0.2 on:** the first start asks for the folder, shows the free
