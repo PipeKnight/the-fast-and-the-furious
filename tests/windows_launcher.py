@@ -77,6 +77,11 @@ def main():
                            env=dict(os.environ, CALLS=str(calls), READY=ready, OFFLINE="1" if ready == "offline" else ""))
             seen = ", ".join(calls.read_text(encoding="utf-8-sig").split("\n")).strip(", ")
             results[name] = ("usable, " if seen == wanted and tidied.exists() == stays else "wrong, ") + seen
+        # The installer here makes nothing, as Wine's empty PowerShell does. The program has to say that the game is not prepared, not that a path is missing.
+        done = subprocess.run([str(launcher), "--disc", str(temp / "disc.iso"), "--data-dir", str(temp / "empty"), "--prepare"], stdin=subprocess.DEVNULL,
+                              stdout=subprocess.PIPE, stderr=subprocess.STDOUT, timeout=120, env=dict(os.environ, CALLS=""))
+        said = done.stdout.decode(errors="replace").strip().splitlines()[-1:]
+        results["an installer that makes no folder"] = ("usable, " if done.returncode and "The game is not prepared yet" in "".join(said) else "wrong, ") + "".join(said)
         print((temp / "said.txt").read_text(errors="replace"))
     for name, result in results.items():
         print(f"{name}: {result}")
