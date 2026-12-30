@@ -255,8 +255,13 @@ def first(temp, other, report, disc, note, usual, built):
     for mode in ("--prepare", "--direct"):
         before = note.read_bytes()
         code, data, used, _, options, out = Program(program if program.exists() else moved / "Game.exe", report, "--disc", disc, "--data-dir", away, mode).end()
-        check(f"--data-dir with {mode} stays as it was", code == 0 and data == str(away) and Path(used) == Path(tempfile.gettempdir()) and options.endswith(f"--data-dir|{away}|{mode}")
-              and not (away / "cache/temp").exists() and note.read_bytes() == before and "files are in" not in out, (code, data, used, options, out))
+        check(f"--data-dir with {mode} works", code == 0 and data == str(away), (code, data, out))
+        check(f"{mode} is passed on as it was", options and options.endswith(f"--data-dir|{away}|{mode}"), options)
+        # the same folder, not the same text: TEMP may hold a short name such as RUNNER~1
+        check(f"{mode} uses the usual temporary folder", used and os.path.samefile(used, tempfile.gettempdir()), (used, tempfile.gettempdir()))
+        check(f"{mode} makes none of its own", not (away / "cache/temp").exists())
+        check(f"{mode} leaves the note alone", note.read_bytes() == before, (before, note.read_bytes()))
+        check(f"{mode} says nothing about the folder", "files are in" not in out, out)
 
 
 def moving_parts(temp, other, report, disc, note, usual, built):
