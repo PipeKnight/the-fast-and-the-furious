@@ -401,6 +401,45 @@ directory has the same shape as the real one.
 
 **Launcher profile.** See [LAUNCHER.md](LAUNCHER.md).
 
+**Version 1.0.2** (`6468475`, 30 December,
+[run 52758156552](https://github.com/PipeKnight/the-fast-and-the-furious/actions/runs/52758156552)).
+Tested before publication, with the real disc where it says so. The first two
+points are about the finished files themselves; the others ran with earlier
+builds of this version, since which only the Windows start program, the setup
+and the tests have changed:
+
+- The tools and runtime sources in the AppImage, the tarball, the Windows EXE
+  and the Mac ZIP come from that commit; the launcher profile is the same as in
+  1.0.1. The DMG was not opened in this check.
+- The EXE under Wine with the real disc: whole setup in a folder named
+  `Games [1] José Ł Ж`, 19 minutes, 472 MB after the clean-up, a second setup
+  finds the game ready, and it starts. The build tools were put there
+  beforehand. It refuses two other games and a file that is no disc.
+  The first run of that disc check stopped after the right disc: Wine's empty
+  PowerShell reported success without making the folder of the tools, and the
+  program wanted to delete a note in it. The real installer makes that folder
+  first; with it in place the check passed. A first setup from nothing with a
+  real download has not been run with this program on a real Windows.
+- The move under Wine with the real game: refused while only the game itself
+  still runs, then done with the player's files unchanged, and a start in the new
+  place without a new setup.
+- First seconds of the first race with vector programs that were compiled only
+  then: nine pictures the same as with prepared ones, drawn by the processor.
+- Update over a folder of 1.0.1 with the AppImage: card, keys and quick saves the
+  same; the compiled game shrank from 409 to 69 MB.
+- Window on an NVIDIA card with Vulkan, in that folder: old quick save, driving,
+  nitrous, pause and the profile from the memory card, by the pictures.
+- First Career race, 10,480 frames, 1.0.1 twice and 1.0.2 once: sound and memory
+  card are the same byte for byte.
+- GitHub's Windows machine, without the game: choosing and moving the folder, and
+  CMake and Ninja downloaded again after the clean-up and used for a build in a
+  folder with brackets. A build in a folder with the letters Ł and И passes there.
+- Square brackets in the path stopped the setup under Wine, because CMake did not
+  find its own files. According to my other ports real Windows does not have this
+  fault. CMake runs from a copy in such a folder on both.
+- Not run: the game on a real Windows PC with a graphics card, a player's whole
+  download after the clean-up, a Mac.
+
 **Release 1.0.1** (`f9be53c`, 29 December,
 [run 52483840292](https://github.com/PipeKnight/the-fast-and-the-furious/actions/runs/52483840292)).
 The finished packages were tested with the real disc on Linux before they were

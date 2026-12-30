@@ -22,6 +22,9 @@ Checked items refer to runs described in STATUS.md.
 - [x] The same with the release 0.1.2 AppImage, over a 0.1.1 folder; its Windows EXE recognises the disc and refuses wrong files, under Wine
 - [x] The same with the release 1.0.0 AppImage, over a 0.1.2 folder and in an empty one with an odd name; its Windows EXE recognises the disc and refuses wrong files, under Wine
 - [x] The same with the release 1.0.1 AppImage, over a 1.0.0 folder and in an empty one with an odd name; sound of the first race as in 1.0.0; its Windows EXE recognises the disc and refuses wrong files, under Wine
+- [x] The update from 1.0.1 to 1.0.2 with an AppImage of the same game sources; window on a graphics card; sound of the first race as in 1.0.1
+- [x] The release 1.0.2 Windows EXE under Wine: whole setup with the real disc and clean-up in a folder with an odd name; wrong files refused. The move with the real game, with an earlier build of 1.0.2
+- [ ] The folder window of 1.0.2 on a player's own Windows PC
 - [x] Setup and start on Linux with only the programs of a SteamOS package list in reach; a real SteamOS is open
 - [ ] Setup on a real Windows PC and on macOS; setup with an original US disc
 - [x] Windows, Linux and macOS packages built and checked without game data

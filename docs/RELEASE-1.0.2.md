@@ -1,12 +1,10 @@
-**Draft. Version 1.0.2 is not released yet.**
-
 On Windows you now **choose where the game goes**, and it takes **less than half the space**. This version changes nothing in the game itself that you should notice.
 
 ### Changes since 1.0.1
 
 - **Windows: the first start asks where the files go.** Until now the build tools and the compiled game went to drive C without asking. I'm sorry about that. A small window now shows how much space is free and suggests a folder beside the program. Everything of the game is in that one folder, so deleting it removes the game. Only a small text file in `%LOCALAPPDATA%` notes where the folder is.
 - **Windows: an existing installation can move,** to another drive for example. Hold Shift while you start the program, or start it with `--move`. Memory card, keys, quick saves and logs are copied and compared first; only then the old folder is deleted. Without that everything stays where it is. `--where` lists where everything is.
-- **Windows: the setup works in more folders.** It stopped if the path of the game's folder had square brackets, or letters that the system's language lacks: Ł on many a Windows, or И even on a Russian one. Your user name can be part of that path. If "The game could not be built" was the end for you, please try again.
+- **Windows: the setup works in more folders.** It stopped if the path of the game's folder had certain letters: Ł on many a Windows, or И even on a Russian one. Your user name can be part of that path. If "The game could not be built" was the end for you, please try again.
 - **The game takes less space.** After the setup, whatever only the setup needed is deleted. On Windows about 0.5 GB remain instead of 1.1 to 1.3 GB, also with RecompLauncher. On Linux and macOS the compiled game shrinks; the build tools stay.
 - **What that costs on Windows:** if the game has to be compiled again, after an update or because its files were damaged, the program says so first and downloads about 115 MB of build tools again. That needs the internet.
 - **From RecompLauncher** the game's files stay where they were, in the game's own folder.
@@ -48,9 +46,14 @@ When the computer stays too slow for three seconds, the game leaves out pictures
 
 ### What I tested
 
-- **The Windows program on GitHub's Windows machines,** with made-up files instead of the game: the choice of the folder, another drive, spaces, brackets and umlauts in the path, a folder that cannot be written to, too little space, an old installation that goes on without a question, moving, a move that is cut off halfway, and that nothing moves while the game runs. RecompLauncher's way of starting is unchanged.
-- **The finished Windows program under Wine with the real disc:** the whole setup with the clean-up, 472 MB afterwards, a move to another drive and a start there. The first seconds of the first race then ran with no vector program prepared; they were compiled while it was running, and the nine pictures I kept were identical to those with prepared ones. Wine drew them with the processor, not with a graphics card.
-Nobody has yet tried the new window and the download after the clean-up on a player's own Windows PC.
+- **The Windows program on GitHub's Windows machines,** with made-up files instead of the game: the choice of the folder, another drive, spaces, brackets and umlauts in the path, letters such as Ł and И, a folder that cannot be written to, too little space, an old installation that goes on without a question, moving, a move that is cut off halfway, and that nothing moves while the game runs. RecompLauncher's way of starting is unchanged. After the clean-up the program also fetched its build tools again there and compiled with them.
+- **The finished Windows program under Wine with the real disc:** the whole setup in a folder named `Games [1] José Ł Ж`, with the clean-up, 472 MB afterwards, and a start there. A move to another folder is refused while the game runs and works once it is closed; the game starts there without a new setup. The program refuses two other games and a file that is no disc. The first seconds of the first race then ran with no vector program prepared; they were compiled while it was running, and the nine pictures I kept were identical to those with prepared ones. Wine drew them with the processor, not with a graphics card.
+- **The update from 1.0.1,** with the Linux AppImage: memory card, keys and quick saves stayed as they were, byte for byte. Afterwards I looked at pictures of it in its window on an NVIDIA card with Vulkan: an old quick save loads, the car drives, nitrous and the pause menu work, and the profile loads from the memory card.
+- **The sound of the first race** is the same as in 1.0.1, byte for byte.
+
+The move, the late vector programs, the update, the window and the sound were tested with earlier builds of this version. Since then only the Windows start program, the setup and the tests have changed, not the game.
+
+Nobody has yet tried the new window on a player's own Windows PC.
 
 ### Known limits
 
