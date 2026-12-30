@@ -9,6 +9,7 @@ from another CMake, so this test takes the way of a player. From my Racing Battl
 import argparse
 import os
 from pathlib import Path
+import re
 import shutil
 import subprocess
 import sys
@@ -38,6 +39,29 @@ def check(what, right, seen=""):
     print(("ok      " if right else "WRONG   ") + what + ("" if right else f": {seen}"), flush=True)
     if not right:
         sys.exit(1)
+
+
+def broken_off(program, disc, home, support):
+    """Every start runs a copy of CMake that is gone at its end. A build that was broken off has to go on all the same, and to keep what it has compiled.
+    From my Rumble Racing port."""
+    work, seen, half = home / "broken off", {}, None
+    build = work / "build"
+    for name, objects, expected in (("a build is broken off", 2, 77), ("it goes on after its CMake is gone", 5, 77), ("it goes on with its CMake only half there", 0, 0)):
+        command = subprocess.list2cmdline(["-X", "utf8", "-B", str(ROOT / "tests/broken_off.py"), str(support), str(work), str(objects)])
+        code = subprocess.run([program, "--prepare", "--disc", disc], stdin=subprocess.DEVNULL, timeout=1200,
+                              env=dict(os.environ, TEST_CALLS=str(home / "calls.txt"), TEST_PYTHON=str(home / "python/python.exe"), TEST_ARGUMENTS=command)).returncode
+        check(name, code == expected, f"exit {code}")
+        kept = [file for file, when in seen.items() if file.is_file() and file.stat().st_mtime_ns == when]
+        check(f"finished objects stay, {len(kept)} of {len(seen)}", len(kept) == len(seen))
+        used = Path(re.search(r"^CMAKE_COMMAND:INTERNAL=(.+)$", (build / "CMakeCache.txt").read_text(encoding="utf-8"), re.M)[1])
+        check("its CMake was a copy that is gone now", "[" not in str(used) and not used.exists(), used)
+        log = (build / ".ninja_log").read_text(encoding="utf-8").splitlines()[1:]  # only what Ninja has finished
+        seen = {file: file.stat().st_mtime_ns for file in (build / line.split("\t")[3] for line in log) if file.suffix == ".obj" and file.is_file()}
+        if objects == 5:  # as after a start that was closed by force, when something has cleared up the temporary files since
+            used.parent.mkdir(parents=True)
+            shutil.copyfile(home / "FastFuriousRecomp/cache/portable/cmake/bin/cmake.exe", used)
+            half = used.parents[2]
+    shutil.rmtree(half)
 
 
 def main():
@@ -74,6 +98,7 @@ def main():
     check("the game's own CMake project builds from the folder with brackets, and the program runs", code == 0, code)
     check("the tools are back", all((portable / n).is_file() for n in ("cmake/bin/cmake.exe", "ninja/ninja.exe")) and not (portable / "tidied.txt").exists())
     check("no temporary files are left", not (data / "cache/temp").exists() or not os.listdir(data / "cache/temp"))
+    broken_off(program, disc, home, support)
 
 
 if __name__ == "__main__":
