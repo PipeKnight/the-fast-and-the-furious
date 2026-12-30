@@ -56,10 +56,23 @@ take 1.5 GB there and change nothing in the system.
   swaps them. If a pad has an X-input mode, that one is always known.
 - `--help` lists every option.
 
-Memory card, keys, quick saves and logs are kept in the data folder:
-`%LOCALAPPDATA%\FastFuriousRecomp`, `~/.local/share/FastFuriousRecomp` or
-`~/Library/Application Support/FastFuriousRecomp`.
-RecompLauncher keeps them in `recompdata` inside the game's folder instead.
+**The data folder** holds everything of the game: memory card, keys, quick
+saves, logs, the build tools and the compiled game, about 1.5 GB. Deleting it
+removes the game. The program says at the start where it is.
+
+- **Windows, from 1.0.2 on:** the first start asks for the folder, shows the free
+  space of the drive and suggests `FastFuriousRecomp` beside the program. If you
+  have played an older version, its folder stays in use:
+  `%LOCALAPPDATA%\FastFuriousRecomp`. To move it, hold Shift while you start the
+  program, or start it with `--move`. A small file `FastFuriousRecomp.txt` in
+  `%LOCALAPPDATA%` only notes the folder, so that a newer program finds it.
+  `--where` lists where everything is.
+- **Linux:** `~/.local/share/FastFuriousRecomp`.
+- **macOS:** `~/Library/Application Support/FastFuriousRecomp`.
+- **RecompLauncher** keeps it in `recompdata` inside the game's folder.
+
+On Linux and macOS, `FAST_FURIOUS_DATA` or `--data-dir` names another folder.
+Graphics drivers keep their own stores of finished graphics programs elsewhere.
 
 **Speed.** The game needs 60 pictures a second. Measured in the first race on
 slow processor cores (efficiency cores of an i5-13500) with a strong graphics
