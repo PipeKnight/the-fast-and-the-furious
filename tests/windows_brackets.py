@@ -22,7 +22,7 @@ CSC = Path(os.environ.get("SystemRoot", "C:/Windows")) / "Microsoft.NET/Framewor
 STAND_IN = r"""using System; using System.Diagnostics; using System.IO;
 class StandIn {
     static int Main(string[] args) {
-        if (args.Length == 1 && args[0] == "--version") { Console.WriteLine("Python, a stand-in"); return 0; }
+        if (args.Length > 0 && args[args.Length - 1] == "--version")  /* the installer asks with -I before it */ { Console.WriteLine("Python, a stand-in"); return 0; }
         bool tidied = Environment.GetEnvironmentVariable("FAST_FURIOUS_TOOLS") == "tidied";
         File.AppendAllText(Environment.GetEnvironmentVariable("TEST_CALLS"), (tidied ? "tidied" : "all") + "|" + Environment.GetEnvironmentVariable("PATH").Split(';')[0] + "\n");
         if (tidied) return 8;  // NEED_TOOLS in tools/desktop.py

@@ -95,7 +95,9 @@ def main():
         tests = ("ps2uploadtest", "ps2startsdltest", "ps2frameclocktest", "ps2shaderstoretest", "ps2alarmtest")
         subprocess.run(["cmake", "--build", work / "build", "-j", str(args.jobs), "--target", "ps2padtest", *tests], check=True)
         for test in tests:
-            subprocess.run([work / ("build/" + test + desktop.EXE), *([work / "build"] if test == "ps2shaderstoretest" and os.name == "nt" else [])], cwd=work, check=True, timeout=120)
+            # The folder of Microsoft's compiler is given as ".", because this test, unlike the runner, takes its arguments in the old code page of Windows.
+            store = test == "ps2shaderstoretest" and os.name == "nt"
+            subprocess.run([work / ("build/" + test + desktop.EXE), *(["."] if store else [])], cwd=work / "build" if store else work, check=True, timeout=120)
         for layout in ("classic", "racing-triggers", "wheel"):
             subprocess.run([work / ("build/ps2padtest" + desktop.EXE)], cwd=work, check=True, timeout=120, stdout=subprocess.DEVNULL,
                            env=dict(env, PS2_PAD_PROFILE=layout))
