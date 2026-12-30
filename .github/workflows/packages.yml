@@ -105,7 +105,11 @@ jobs:
           $env:PSModulePath = "$env:SystemRoot\System32\WindowsPowerShell\v1.0\Modules"
           powershell.exe -NoProfile -ExecutionPolicy RemoteSigned -File local/check/support/portable.ps1 -Dir $tools
           if ($LASTEXITCODE) { exit $LASTEXITCODE }
-          "$tools\llvm-mingw\bin", "$tools\cmake\bin", "$tools\ninja" | Out-File -Append -Encoding utf8 $env:GITHUB_PATH
+          # The compiler works from the folder that the player chose, whatever its name. CMake gets one without brackets from the start program.
+          $odd = "$env:RUNNER_TEMP\ff [1] $([char]0x141) $([char]0x418)"
+          cmd.exe /c mklink /J $odd $tools
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          "$odd\llvm-mingw\bin", "$tools\cmake\bin", "$odd\ninja" | Out-File -Append -Encoding utf8 $env:GITHUB_PATH
       - name: Build and run the packaged runtime with a made-up program (Linux, macOS)
         if: runner.os != 'Windows'
         run: python -B tools/check_package.py local/check/support
@@ -114,6 +118,11 @@ jobs:
         shell: pwsh
         run: |
           & "$env:RUNNER_TEMP\ff-tools\python\python.exe" -B tools/check_package.py local/check/support
+      - name: Set up again in a folder with brackets, after the clean-up, with the tools downloaded anew (Windows)
+        if: runner.os == 'Windows'
+        timeout-minutes: 30
+        shell: pwsh
+        run: python -X utf8 -B tests/windows_brackets.py local/packages/FastFurious-Windows-x64.exe "$env:RUNNER_TEMP\ff-tools" local/check/support $env:RUNNER_TEMP
       - uses: actions/upload-artifact@v7
         with:
           name: FastFurious-${{ runner.os }}-${{ runner.arch }}

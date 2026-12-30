@@ -72,7 +72,7 @@ def main():
     work = args.work.resolve()
     game = work / "game"
     if args.disc:
-        run(sys.executable, "-B", ROOT / "tools/disc.py", args.disc, "--extract", game)
+        run(sys.executable, "-X", "utf8", "-B", ROOT / "tools/disc.py", args.disc, "--extract", game)
     program = json.loads((game / "disc.json").read_text())["program"]
     simd = best_simd(args.cxx) if args.simd == "auto" else args.simd
     print(f"Vector instructions: {simd}", flush=True)
