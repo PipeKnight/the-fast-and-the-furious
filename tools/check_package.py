@@ -92,12 +92,12 @@ def main():
             count = re.search(r"Direct3D 12 shaders so far: (\d+) from the disk, (\d+) from the compiler", text)
             if name.endswith("again") and count and (int(count[2]) or not int(count[1])):
                 raise SystemExit("The finished Direct3D 12 shaders were compiled again at the second start")
-        tests = ("ps2displaysettingstest", "ps2pictureskiptest", "ps2uploadtest", "ps2startsdltest", "ps2frameclocktest", "ps2shaderstoretest", "ps2alarmtest")
+        tests = ("ps2displaysettingstest", "ps2pictureskiptest", "ps2exitcompilerstest", "ps2mipmaptest", "ps2uploadtest", "ps2startsdltest", "ps2frameclocktest", "ps2shaderstoretest", "ps2alarmtest")
         subprocess.run(["cmake", "--build", work / "build", "-j", str(args.jobs), "--target", "ps2padtest", *tests], check=True)
         for test in tests:
             # The folder of Microsoft's compiler is given as ".", because this test, unlike the runner, takes its arguments in the old code page of Windows.
             store = test == "ps2shaderstoretest" and os.name == "nt"
-            subprocess.run([work / ("build/" + test + desktop.EXE), *(["."] if store else [])], cwd=work / "build" if store else work, check=True, timeout=120)
+            subprocess.run([work / ("build/" + test + desktop.EXE), *(["."] if store else ["--cpu"] if test == "ps2mipmaptest" else [])], cwd=work / "build" if store else work, check=True, timeout=120)
         for layout in ("classic", "racing-triggers", "wheel"):
             subprocess.run([work / ("build/ps2padtest" + desktop.EXE)], cwd=work, check=True, timeout=120, stdout=subprocess.DEVNULL,
                            env=dict(env, PS2_PAD_PROFILE=layout))

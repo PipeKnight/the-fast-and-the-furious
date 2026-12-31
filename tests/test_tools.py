@@ -187,6 +187,48 @@ class Player(unittest.TestCase):
 
 
 class Package(unittest.TestCase):
+    def test_a_clean_up_deletes_what_an_earlier_one_left(self):
+        with tempfile.TemporaryDirectory() as temp:
+            slot = Path(temp) / "slot"
+            (slot / "tmplz5xp7ww").mkdir(parents=True)  # of a clean-up that was ended by force
+            (slot / "tmplz5xp7ww/misses.txt").write_text("")
+            args = argparse.Namespace(data_dir=Path(temp), setup_dir=Path(temp) / "setup")
+            with unittest.mock.patch.object(desktop.tidy, "build_files", return_value=True), contextlib.redirect_stdout(io.StringIO()):
+                desktop.clean(args, slot, [], sys.executable)
+            self.assertEqual([f.name for f in slot.iterdir()], ["tidied.txt"])
+
+    def test_a_package_is_compared_with_what_it_was_made_from(self):
+        import package
+        with tempfile.TemporaryDirectory() as temp:
+            one, two = Path(temp) / "one", Path(temp) / "two"
+            for folder in (one, two):
+                (folder / "usr/share").mkdir(parents=True)
+                for name in ("AppRun", "usr/share/a.txt", "usr/share/b.txt"):
+                    (folder / name).write_text(name)
+                if os.name != "nt":  # Windows asks for a special right to make a link
+                    (folder / "link").symlink_to("usr/share/a.txt")
+            self.assertEqual(package.different(one, two), [])
+            (one / "usr/share/b.txt").write_text("other")
+            (two / "usr/more").write_text("")
+            expected = ["usr/more", "usr/share/b.txt"]
+            if os.name != "nt":
+                (one / "link").unlink()
+                (one / "link").write_text("AppRun")  # a file in the place of a link
+                (two / "AppRun").chmod(0o755)
+                expected = ["AppRun", "link", *expected]
+            self.assertEqual(package.different(one, two), expected)
+
+    def test_every_file_that_the_workflow_names_is_in_git(self):
+        named = set()
+        for file in (ROOT / ".github/workflows").glob("*.yml"):
+            named |= set(re.findall(r"(?<![\w./\\-])(?:(?:tests|tools|packaging|patches|docs)/[\w./-]*\.\w+|recomplauncher\.json|LICENSE)\b", file.read_text(encoding="utf-8")))
+        self.assertTrue({"tools/package.py", "recomplauncher.json"} <= named)
+        try:
+            known = subprocess.run(["git", "-C", ROOT, "ls-files"], capture_output=True, text=True, check=True).stdout.splitlines()
+        except (OSError, subprocess.CalledProcessError):
+            self.skipTest("not a checkout")
+        self.assertEqual(sorted(named - set(known)), [])
+
     def test_an_interrupted_build_goes_on_with_another_cmake(self):
         import build
         with tempfile.TemporaryDirectory(prefix="build [2] ") as temp:

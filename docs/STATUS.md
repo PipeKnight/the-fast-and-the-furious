@@ -422,11 +422,26 @@ directory has the same shape as the real one.
   and only 255 is full. Speed after 100 pictures from a standstill at pressure 0,
   80, 128, 192 and 255: 0, 5, 10, 17 and 27 mph. Measured with 21 pressures for
   each pedal, one car and one road, without a real controller.
+- Smaller texture levels come from the right place in memory
+  ([mip-addresses.patch](../patches/mip-addresses.patch), from my Tokyo Xtreme
+  Racer 3 port). The first race sets the bit that this is about 254,000 times.
+  I compared every 40th picture up to frame 8,640, after the finish, before and
+  after the change with the software renderer: 69 of 216 differ, all from the
+  film before the race on. A far billboard that was blank white shows its poster
+  now; walls, barriers and toll booths differ in small details. I have no picture
+  of a console to compare with.
+- When the game is closed, the compilers of late vector programs end with it, on
+  Linux and macOS as well, and a game that is waiting for one closes at once
+  ([stop-compilers.patch](../patches/stop-compilers.patch), from my WRC II Extreme
+  port). `ps2exitcompilerstest` checks it without a game. In this game I have not
+  tried it while a compiler was at work.
+- A clean-up that was ended by force no longer leaves a temporary folder behind.
 - Not run: the page on real Windows, on a Mac and on a screen that offers Mailbox;
   how much less input lag there is in this game.
 
-**Version 1.0.2** (`6468475`, 30 December,
+**Release 1.0.2** (`6468475`, 31 December,
 [run 52758156552](https://github.com/PipeKnight/the-fast-and-the-furious/actions/runs/52758156552)).
+The published files were downloaded again and are the same as the tested ones.
 Tested before publication, with the real disc where it says so. The first two
 points are about the finished files themselves; the others ran with earlier
 builds of this version, since which only the Windows start program, the setup
