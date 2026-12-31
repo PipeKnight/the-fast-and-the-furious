@@ -461,6 +461,11 @@ and the tests have changed:
 - Square brackets in the path stopped the setup under Wine, because CMake did not
   find its own files. According to my other ports real Windows does not have this
   fault. CMake runs from a copy in such a folder on both.
+- A setup broken off while it compiles, with the finished EXE under Wine: in an
+  ordinary folder it goes on. In a folder with `[` it goes on only while the copy
+  of CMake from the start before is still in the temporary folder; otherwise every
+  further start ends with "cmake ended with code 1", because the build folder names
+  that copy. After `cache\setup` was deleted, the setup compiled again.
 - Not run: the game on a real Windows PC with a graphics card, a player's whole
   download after the clean-up, a Mac.
 
