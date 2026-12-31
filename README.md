@@ -47,7 +47,12 @@ take 1.5 GB there and change nothing in the system.
   is the handbrake, left Shift or N nitrous, E and Q change gears, C looks back,
   Enter chooses, Esc pauses and goes back.
 - **F1**, or Select and Start together, opens the menu: quick saves, picture,
-  resolution, keys, quit.
+  resolution, display settings, keys, quit.
+- **Display settings** in F1, from 1.0.3 on: full screen, window size, VSync, less
+  input lag and the pictures a second in a corner. A change counts at once and is
+  kept in `keys.ini`. With VSync off a picture does not wait for the screen, so it
+  may tear. *Less input lag* lets no picture wait to be drawn; it can cost speed
+  on slow PCs. `--vsync on` or `off` at the start wins over the menu.
 - `--controls racing-triggers` puts accelerator and brake on the triggers and
   leaves the buttons free.
 - Controllers are known by their model, from 1.0.0 on many more of them through

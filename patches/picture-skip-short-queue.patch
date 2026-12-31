@@ -1,0 +1,105 @@
+Leave out pictures with "Less input lag" as well, when the computer is too slow
+
+By PipeKnight. picture-skip.patch asks on more than four logical processors whether two pictures wait to be drawn. With "Less input lag"
+(f1-display-settings.patch) none ever waits, so the game would have run in slow motion instead. There the comparison of the times with and without
+decides alone. Without that setting nothing changes. ps2pictureskiptest checks both.
+
+diff --git a/CMakeLists.txt b/CMakeLists.txt
+index b204086..1a8b5ed 100644
+--- a/CMakeLists.txt
++++ b/CMakeLists.txt
+@@ -737,6 +737,9 @@ if(NOT EMSCRIPTEN)
+     endif()
+     # VSync, less input lag, the speed display and the window size: values, order, lines of the quick menu, no window needed
+     add_executable(ps2displaysettingstest EXCLUDE_FROM_ALL tests/display_settings.cpp)
++    # when pictures are left out, with and without pictures that wait to be drawn, no game data: ninja ps2pictureskiptest
++    add_executable(ps2pictureskiptest EXCLUDE_FROM_ALL tests/picture_skip.cpp)
++    target_include_directories(ps2pictureskiptest PRIVATE runtime/include)
+     # when uploads have become too slow for the usual way, no game data and no card: ninja ps2uploadtest
+     add_executable(ps2uploadtest EXCLUDE_FROM_ALL tests/slow_uploads.cpp)
+     # finished shaders kept on disk, no game and no card; on Windows also through Microsoft's compiler, with its folder as argument: ninja ps2shaderstoretest
+diff --git a/runtime/include/ps2/picture_skip.hpp b/runtime/include/ps2/picture_skip.hpp
+index feea1ef..8c2342d 100644
+--- a/runtime/include/ps2/picture_skip.hpp
++++ b/runtime/include/ps2/picture_skip.hpp
+@@ -46,6 +46,7 @@ inline unsigned next_field = 0, late_fields = 0;
+ 
+ // Everything below belongs to the drawing thread.
+ inline std::uint32_t shows = 0, last_change = 0, waiting = 0;
++inline unsigned most_waiting = 2;     // so many pictures may wait to be drawn (PS2_PICTURE_QUEUE, Less input lag)
+ inline unsigned buffer = ~0u, front_runs = 0, steady = 0, row = 0, hold = 0;
+ inline bool flips = false, in_front = false, dropping = false;
+ inline std::array<std::uint32_t, 512> shown_at{};  // by FBP
+@@ -111,8 +112,9 @@ inline bool decide() {
+     if (hold) return --hold, false;
+     if (!behind.load(std::memory_order_relaxed) || trial == Trial::without || (!flips && steady < kRegular)) return false;
+     const unsigned fields = late.load(std::memory_order_relaxed);
+-    // With processors to spare the drawing itself has to be behind: otherwise leaving it out gains nothing.
+-    if (fields < kLate || (!few_processors && waiting < 2)) return false;
++    // With processors to spare the drawing itself has to be behind: otherwise leaving it out gains nothing. Where no picture may wait, the queue
++    // cannot say so; then only the times with and without decide (judge).
++    if (fields < kLate || (!few_processors && most_waiting && waiting < 2)) return false;
+     return row == 0 || (row == 1 && fields >= kVeryLate);
+ }
+ 
+diff --git a/runtime/src/gs/gs.cpp b/runtime/src/gs/gs.cpp
+index 888fe8e..7a8037b 100644
+--- a/runtime/src/gs/gs.cpp
++++ b/runtime/src/gs/gs.cpp
+@@ -2375,6 +2375,7 @@ Rendered render_pending(const std::function<void(const DisplayRegs &)> &on_prese
+             DisplayRegs regs;
+             std::memcpy(&regs, payload, sizeof regs);
+             g_present_frame = h.arg0;
++            picture_skip::most_waiting = picture_queue().load(std::memory_order_relaxed);
+             if (picture_skip::show(static_cast<unsigned>(regs.dispfb[regs.pmode & 1u ? 0 : 1]), g_posted_presents.load() - g_presented.load())) on_present(regs);
+             presented = true;
+             break;
+diff --git a/tests/picture_skip.cpp b/tests/picture_skip.cpp
+new file mode 100644
+index 0000000..ab6e594
+--- /dev/null
++++ b/tests/picture_skip.cpp
+@@ -0,0 +1,43 @@
++// Which pictures a game that is too slow leaves out, by how many may wait to be drawn (ps2/picture_skip.hpp). No window, no game data.
++#include "ps2/picture_skip.hpp"
++
++using namespace ps2::picture_skip;
++
++int failed = 0;
++void check(bool ok, const char *what) {
++    if (!ok) ++failed, std::printf("FAILED %s\n", what);
++}
++
++// One picture is about to start: is it left out?
++bool left_out(unsigned most, std::uint32_t queued) {
++    most_waiting = most;
++    waiting = queued;
++    row = 0;
++    return decide();
++}
++
++int main() {
++    steady = kRegular;
++    check(!left_out(2, 3) && !left_out(0, 1), "a game that keeps its speed shows every picture");
++    for (unsigned i = 0; i < kWindow; ++i) field(false, false);
++    check(behind && late >= kLate, "three seconds without a wait: too slow");
++    check(left_out(2, 2) && left_out(2, 3) && left_out(1, 2), "the drawing is behind");
++    check(!left_out(2, 1) && !left_out(1, 1), "the drawing keeps up, the game itself is slow");
++    check(left_out(0, 1), "less input lag: no picture waits, and the game keeps its speed all the same");
++    trial = Trial::without;
++    check(!left_out(0, 1), "the times with and without are still compared");
++    double now = 0;
++    static double *clock = &now;
++    now_ms = [] { return *clock; };
++    trial = Trial::none;
++    judge();
++    for (unsigned i = 0; i < 2 * kTrial; ++i) now += 20, judge();
++    check(hold == kPause && !left_out(0, 1), "leaving out gained nothing: a pause");
++    hold = 0;
++    trial = Trial::none;
++    judge();
++    for (unsigned i = 0; i < 2 * kTrial; ++i) now += trial == Trial::with ? 16 : 24, judge();
++    check(trial == Trial::passed && left_out(0, 1), "it gained enough: it goes on");
++    std::printf(failed ? "%d checks FAILED\n" : "picture skip: all checks passed\n", failed);
++    return failed != 0;
++}

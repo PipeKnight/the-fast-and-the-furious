@@ -118,3 +118,5 @@ programs-later.patch
 dxc-cache.patch
 old-compiler-last.patch
 alarm-cancel.patch
+f1-display-settings.patch
+picture-skip-short-queue.patch

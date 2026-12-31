@@ -41,6 +41,14 @@
         {"label": "Classic", "args": ["--controls", "classic"]},
         {"label": "Racing triggers", "args": ["--controls", "racing-triggers"]}
       ]
+    },
+    {
+      "id": "vsync", "label": "VSync", "in": "args",
+      "choices": [
+        {"label": "As set in the game's F1 menu", "args": []},
+        {"label": "On", "args": ["--vsync", "on"]},
+        {"label": "Off", "args": ["--vsync", "off"]}
+      ]
     }
   ],
   "saves": ["{data}/FastFurious.ps2", "{data}/keys.ini"],

@@ -401,6 +401,30 @@ directory has the same shape as the real one.
 
 **Launcher profile.** See [LAUNCHER.md](LAUNCHER.md).
 
+**For version 1.0.3,** 31 December, not released:
+
+- F1 has the page "Display settings" of my Battle Gear 3 port
+  ([f1-display-settings.patch](../patches/f1-display-settings.patch)). Seen in
+  the first race on an NVIDIA card with Vulkan, on a virtual screen and with real
+  keys: window size, VSync, less input lag and show speed count at once and are
+  still set at the next start; quick save, quick load and F11 after that; settings
+  from outside win, and the page shows them as locked.
+- With "Less input lag" no picture waits to be drawn, but leaving out pictures on
+  a computer that is too slow asked for two waiting ones on more than four logical
+  processors. [picture-skip-short-queue.patch](../patches/picture-skip-short-queue.patch)
+  lets the comparison of the times decide there. In 20 seconds of the first race
+  on the busy server 72 of 257 pictures were left out with the setting and 79 of
+  267 without; `ps2pictureskiptest` checks the rule.
+- With the software renderer the race ran at one to two pictures a second there,
+  too slow to say anything about leaving out pictures.
+- The game reads accelerator and brake as analog over the whole range, so the
+  triggers go through unchanged: the first effect is between pressure 1 and 4,
+  and only 255 is full. Speed after 100 pictures from a standstill at pressure 0,
+  80, 128, 192 and 255: 0, 5, 10, 17 and 27 mph. Measured with 21 pressures for
+  each pedal, one car and one road, without a real controller.
+- Not run: the page on real Windows, on a Mac and on a screen that offers Mailbox;
+  how much less input lag there is in this game.
+
 **Version 1.0.2** (`6468475`, 30 December,
 [run 52758156552](https://github.com/PipeKnight/the-fast-and-the-furious/actions/runs/52758156552)).
 Tested before publication, with the real disc where it says so. The first two
