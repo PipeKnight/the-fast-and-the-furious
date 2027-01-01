@@ -27,6 +27,8 @@ Checked items refer to runs described in STATUS.md.
 - [ ] The folder window of 1.0.2 on a player's own Windows PC
 - [x] The release 1.0.3 AppImage over a folder of a 1.0.2 trial build, its setup broken off and continued; race and menus looked at in a window; sound of the first race as in 1.0.2; closing while compilers work
 - [x] The release 1.0.3 Windows EXE under Wine: whole setup with the real disc, broken off and continued, and clean-up in a folder with an odd name; wrong files refused
+- [ ] Everything in the list at the top of [the draft for 1.0.4](RELEASE-1.0.4.md)
+- [ ] The start window of 1.0.4 on a player's own Windows PC
 - [ ] The page "Display settings" on a player's own Windows PC and on macOS
 - [x] Setup and start on Linux with only the programs of a SteamOS package list in reach; a real SteamOS is open
 - [ ] Setup on a real Windows PC and on macOS; setup with an original US disc

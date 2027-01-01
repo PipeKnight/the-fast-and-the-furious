@@ -33,7 +33,12 @@ picture there, which is too slow to play.
 
 ## Playing
 
-Start the program and choose your disc image. The first start builds the game
+Start the program and choose your disc image. On Windows, from 1.0.4 on, a start
+window also has full screen, resolution, VSync, controls and Direct3D 12 or
+Vulkan. "As set in the F1 menu" leaves a choice to the game's own menu. Switched
+off, the window comes back with `--settings` or Ctrl held at the start.
+
+The first start builds the game
 and plays the first race unseen, so that less has to be compiled while you
 play. That took 14 to 33 minutes on four busy processor cores. Later starts go
 straight to the game. If something fails, the newest file in the folder `logs`
@@ -49,8 +54,8 @@ take 1.5 GB there and change nothing in the system.
 - **F1**, or Select and Start together, opens the menu: quick saves, picture,
   resolution, display settings, keys, quit.
 - **Display settings** in F1, from 1.0.3 on: full screen, window size, VSync, less
-  input lag and the pictures a second in a corner. A change counts at once and is
-  kept in `keys.ini`. With VSync off a picture does not wait for the screen, so it
+  input lag and the pictures a second in a corner. A change counts at once and, but
+  for full screen, is kept in `keys.ini`. With VSync off a picture does not wait for the screen, so it
   may tear. *Less input lag* lets no picture wait to be drawn; it can cost speed
   on slow PCs. `--vsync on` or `off` at the start wins over the menu.
 - `--controls racing-triggers` puts accelerator and brake on the triggers and

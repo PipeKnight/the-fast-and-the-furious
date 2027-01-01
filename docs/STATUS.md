@@ -439,6 +439,16 @@ directory has the same shape as the real one.
   Battle 2 port. Tested with a made-up game and a made-up clock: a race of 2.7
   hours passes, one that stands still ends an hour after its last picture.
   - **Open before a release:** a real setup with the real disc.
+- **A start window on Windows** (`packaging/StartWindow.cs` and its test from my
+  WRC II Extreme port, `7babe47`, the window unchanged). Started without options,
+  the program asks for the disc image, full screen, resolution, VSync, controls
+  and graphics interface, and remembers them in `start.txt` in the game's folder.
+  Starts with options, also those of RecompLauncher, do not show it. There is no
+  choice for 16:9, because the game has none, and the window says so. Full screen
+  is not kept by the F1 menu, so "Window" there means a window.
+  - The program compiles. `tests/windows_folder.py` uses the window as a player
+    would, on GitHub's Windows machine; that has not run yet for this game. Not
+    seen on a player's PC.
 - The fix for dark shapes on the road that other ports needed (`ERCPR`) is not
   taken: the boot program does not contain that instruction.
 
