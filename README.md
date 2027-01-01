@@ -17,7 +17,7 @@ both programs; the original disc itself has not been tried.
 
 ## Download
 
-Get the newest version from the [releases page](https://github.com/PipeKnight/the-fast-and-the-furious/releases). [What is new in 1.0.2](docs/RELEASE-1.0.2.md).
+Get the newest version from the [releases page](https://github.com/PipeKnight/the-fast-and-the-furious/releases). [What is new in 1.0.3](docs/RELEASE-1.0.3.md).
 The setup also works on Linux systems without build tools and is meant for SteamOS too, which I could not try.
 
 The game needs a graphics card with Direct3D 12 or Vulkan, on a Mac with Metal.

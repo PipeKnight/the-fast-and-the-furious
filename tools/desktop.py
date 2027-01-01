@@ -24,6 +24,7 @@ import disc as discs
 import linux_tools
 import tidy
 import together
+import vectors
 
 TITLE = "The Fast and the Furious"
 DATA = "FAST_FURIOUS_DATA"
@@ -185,8 +186,8 @@ def warm(slot, command, compiler, program):
     """Compile the vector programs. The software renderer draws only now and then, so no graphics card is needed."""
     (slot / "vu").mkdir(exist_ok=True)
     env = environment(slot, compiler, "software")
-    env.update(PS2_TEST_DRAW_EVERY="1000", PS2_VU_LIVE_PRIORITY="normal", PS2_VU_LIVE_JOBS="2")
-    asked = programs = 0
+    env.update(PS2_TEST_DRAW_EVERY="1000", PS2_VU_LIVE_PRIORITY="normal", PS2_VU_LIVE_JOBS=str(min(4, max(2, compile_jobs() - 1))))
+    asked = programs = before = 0
     for part, name, frames in ((0.75, "prepare", ROUTES["prepare"]), (0.98, "reload", 1)):
         progress(part, "Checking the vector programs" if name == "reload" else "Preparing the vector programs")
         presses = []
@@ -198,7 +199,8 @@ def warm(slot, command, compiler, program):
             if name == "prepare":
                 env["PS2_VU_PREPARE"] = str(Path(temp) / "routines")
                 Path(env["PS2_VU_PREPARE"]).mkdir()
-                for file, image in routine_images(program.read_bytes()):
+                game = program.read_bytes()
+                for file, image in (*vectors.images(game), *routine_images(game)):
                     (Path(temp) / "routines" / file).write_bytes(image)
             else:
                 env.pop("PS2_VU_PREPARE", None)
@@ -213,13 +215,17 @@ def warm(slot, command, compiler, program):
             raise RuntimeError(f"The game stopped early while preparing; see {log}")
         if "did not finish compiling" in text or "building failed" in text:
             raise RuntimeError(f"A vector program could not be compiled; see {log}")
+        found = re.search(r"\] loaded (\d+) compiled vector programs from ", text)
+        if name == "prepare" and found:
+            before = int(found[1])
         for places, made in re.findall(r"\] (\d+) new vector programs compiled in [\d.]+ s \((\d+) with", text):
             asked += int(places)
             programs += int(made)
-    loaded = re.search(r"\] loaded (\d+) compiled vector programs from ", text)
-    if not programs or not loaded or int(loaded[1]) != programs:
-        raise RuntimeError(f"{programs} vector programs were compiled, but the next start loaded {loaded[1] if loaded else 'none'}")
-    left = f"; {asked - programs} places left out, because the generator compiles no program there" if asked > programs else ""
+    left = asked - programs
+    programs += before
+    if not programs or not found or int(found[1]) != programs:
+        raise RuntimeError(f"{programs} vector programs were compiled, but the next start loaded {found[1] if found else 'none'}")
+    left = f"; {left} places left out, because the generator compiles no program there" if left else ""
     print(f"{programs} vector programs ready{left}", flush=True)
 
 
@@ -356,8 +362,11 @@ def setup(args):
                 progress(0.05 + 0.68 * shown, f"Compiling the game, {step[1]} of {step[2]}")
     if build.returncode:
         raise RuntimeError("The game could not be built; the messages above say why")
-    if (slot / "vu").exists():
-        shutil.rmtree(slot / "vu")  # may hold a half-written library from an interrupted setup
+    for rest in (slot / "vu").glob("*"):  # finished libraries of an interrupted setup stay; the runner moves each into place when it is whole
+        if rest.is_dir():
+            shutil.rmtree(rest, ignore_errors=True)
+        elif rest.suffix != LIB:
+            rest.unlink(missing_ok=True)
     warm_or_say(slot, runner_command(slot, info, image), compiler, slot / "game" / program)
     if args.api != "software":
         warm_card(slot, runner_command(slot, info, image), compiler, args.api)

@@ -122,3 +122,4 @@ f1-display-settings.patch
 picture-skip-short-queue.patch
 stop-compilers.patch
 mip-addresses.patch
+disc-beside.patch

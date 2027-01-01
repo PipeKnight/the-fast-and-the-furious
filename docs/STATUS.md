@@ -401,7 +401,32 @@ directory has the same shape as the real one.
 
 **Launcher profile.** See [LAUNCHER.md](LAUNCHER.md).
 
-**Version 1.0.3** (`7edec6e`, 31 December,
+**For version 1.0.4,** 1 January, not released:
+
+- **The setup prepares the vector programs of the whole game,** not only those of
+  its one race. `tools/vectors.py` (from my WRC 1 port, with three more rules)
+  finds them in the player's own boot program, without an address, so for both
+  accepted programs alike. The game's five modules hold 293 places where one can
+  start; all 95 that the first race really starts are among them. The setup of
+  1.0.3 had 103 programs, and one module with more than 34 was not among them at
+  all. I have not seen a scene that uses it.
+  A real setup on Linux made 301 programs, the 95 of that race among them. The
+  step took eleven minutes on the busy server instead of about five.
+- **A setup that stopped in that step keeps what is finished.** Until now it
+  threw all its vector programs away and began that step again.
+- **The disc image is read beside the game**
+  ([disc-beside.patch](../patches/disc-beside.patch)). Before, picture and sound
+  stood still until the system delivered. From power-on into the first race,
+  7,000 frames in software: cycles, 35 pictures, sound and memory card are the
+  same as without it. With a made-up pause of 0.7 seconds in every 15th read the
+  game goes on, and films, title and menus come later but look right.
+  The same in the race, with every third read: car, time and speed are the same in
+  the compared pictures, the sound differs but does not stop.
+  Not tried with a real hard disk, on Windows or on macOS.
+- The fix for dark shapes on the road that other ports needed (`ERCPR`) is not
+  taken: the boot program does not contain that instruction.
+
+**Release 1.0.3** (`7edec6e`, 1 January,
 [run 52980078454](https://github.com/PipeKnight/the-fast-and-the-furious/actions/runs/52980078454)).
 The finished, signed files were tested with the real disc before publication:
 

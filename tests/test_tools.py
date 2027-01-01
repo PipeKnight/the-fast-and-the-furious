@@ -23,6 +23,7 @@ sys.path.insert(0, str(ROOT / "tools"))
 import desktop
 import disc
 import tidy
+import vectors
 from package import made_up_disc
 
 
@@ -397,6 +398,22 @@ class Package(unittest.TestCase):
                     with self.assertRaisesRegex(RuntimeError, f"24 vector programs were compiled, but the next start loaded {loaded}"):
                         desktop.warm(Path(temp), command, "clang++", program)
 
+    def test_libraries_of_an_interrupted_setup_count(self):
+        runner = ("import sys; n = sys.argv[sys.argv.index('--frames') + 1]; "
+                  "print(f'[vu-live +0.0s] loaded {46 if n == chr(49) else 40} compiled vector programs from 2 files in vu'); "
+                  "n != '1' and %d and print('[vu-live +9.1s] 6 new vector programs compiled in 9.0 s (6 with jump targets; generate 0.4, compile 8.1, link 0.5), switched in'); "
+                  "print(f'[ee] stopped after {n} frames, 1 cycles: frame limit reached')")
+        for made in (1, 0):  # nothing made: then the next start must not find more than before
+            with self.subTest(made), tempfile.TemporaryDirectory() as temp, contextlib.redirect_stdout(io.StringIO()) as said, unittest.mock.patch.object(desktop, "routine_images", lambda program: ()):
+                program = Path(temp) / "program"
+                program.write_bytes(b"")
+                if made:
+                    desktop.warm(Path(temp), [sys.executable, "-c", runner % made], "clang++", program)
+                    self.assertIn("46 vector programs ready", said.getvalue())
+                else:
+                    with self.assertRaisesRegex(RuntimeError, "40 vector programs were compiled, but the next start loaded 46"):
+                        desktop.warm(Path(temp), [sys.executable, "-c", runner % made], "clang++", program)
+
     def test_no_part_of_the_setup_outlives_it(self):
         part = "import subprocess,sys,time;subprocess.Popen([sys.executable,'-c','import time;time.sleep(60)']);print('up',flush=True);time.sleep(60)"
         setup = f"import sys;sys.path.insert(0,{str(ROOT / 'tools')!r});import together;together.run([sys.executable,'-c',{part!r}])"
@@ -443,6 +460,49 @@ class Routines(unittest.TestCase):
             self.assertEqual(len(image), 16384)
             self.assertEqual(image[0x2a88:0x2a88 + count * 8], body[address - base:address - base + count * 8])
             self.assertFalse(any(image[:0x2a88]) or any(image[0x2a88 + count * 8:]))
+
+    def test_vector_programs_are_found_in_the_boot_program(self):
+        idle, end, jump, call, back, branch = (struct.pack("<II", low, 0x2FF | up) for low, up in (
+            (0x8000033C, 0), (0x8000033C, 1 << 30), (0x20 << 25, 0), (0x21 << 25, 0), (0x24 << 25, 0), (0x28 << 25, 0)))
+        number = struct.pack("<II", 0x21 << 25, 0x2FF | 1 << 31)  # the lower half is a number, not a call
+        code = bytearray(idle * 300)
+        for place, one in ((2, end), (10, jump), (20, call), (30, back), (40, branch), (50, number), (299, end)):
+            code[place * 8:place * 8 + 8] = one
+        first = struct.pack("<I", 0x4A000000) + code[:2048] + bytes(4)  # 256 instructions at most in one command
+        second = struct.pack("<I", 0x4A000000 | 44 << 16 | 256) + code[2048:]
+        noise = struct.pack("<I", 0x4A000000 | 4 << 16) + bytes(range(1, 33))  # looks like a command, but holds no code
+        program = bytes(4) + first + second + bytes(4) + noise + bytes(64)
+        self.assertEqual(list(vectors.modules(program)), [(0, bytes(code))])
+        found = dict(vectors.images(program))
+        self.assertEqual(sorted(found), [f"0_{place * 8:04X}.bin" for place in (
+            0, 4, 10, 11, 12, 20, 22, 30, 32, 40)])  # behind each end, jump and call the next pair and the next busy one; 11 is where the jump goes
+        self.assertEqual(set(found.values()), {bytes(code).ljust(16384, b"\0")})
+        self.assertEqual(list(vectors.images(b"")), [])
+
+    def test_a_program_behind_empty_pairs_is_found(self):
+        idle, end = (struct.pack("<II", 0x8000033C, 0x2FF | up) for up in (0, 1 << 30))
+        work = struct.pack("<II", 0x082F000D, 0x2FF)
+        # a stop, the pair that still runs, nine empty ones, the program with its own stop; then a stop with nothing but empty pairs behind it
+        code = end + idle * 10 + work + end + idle + work * 2 + end + idle * 5
+        self.assertEqual(vectors.starts(0x3B0, code), [0x3B0, 0x3B0 + 2 * 8, 0x3B0 + 11 * 8, 0x3B0 + 14 * 8, 0x3B0 + 18 * 8])
+
+    def test_the_start_of_a_loop_is_found(self):
+        idle = struct.pack("<II", 0x8000033C, 0x2FF)
+        jump = lambda by: struct.pack("<II", 0x20 << 25 | by & 0x7FF, 0x2FF)
+        code = idle * 20 + jump(-9) + idle * 9 + jump(-40) + idle * 9 + jump(100)  # to 12; before and behind the module
+        self.assertEqual(vectors.starts(0, code), [place * 8 for place in (0, 12, 22, 30, 32, 40)])
+
+    def test_calls_by_hand_are_found_and_data_swallows_no_module(self):
+        idle, end = (struct.pack("<II", 0x8000033C, 0x2FF | up) for up in (0, 1 << 30))
+        number = lambda place, up=0, other=0: struct.pack("<II", 8 << 25 | 15 << 16 | other << 11 | place, 0x2FF | up)
+        code = bytearray(idle * 60)
+        for place, one in ((10, number(13)), (20, number(19)), (22, number(40)), (30, number(33, 1 << 31)), (40, number(43, other=2)), (55, number(62)), (58, end)):
+            code[place * 8:place * 8 + 8] = one
+        self.assertEqual(vectors.starts(0, bytes(code)), [0, 13 * 8])  # behind it, too far, no instruction, added to a register, outside
+        load = struct.pack("<I", 0x4A000000 | len(code) // 8 << 16) + code
+        for before in (4, 12, 100):  # data before it that looks like a command for 256 instructions
+            data = bytes(4) + struct.pack("<I", 0x4A000000 | 0x2FF) + bytes(before // 8 * 8)
+            self.assertEqual(list(vectors.modules(data + bytes(4) + load + bytes(3000))), [(0, bytes(code))])
 
 
 if __name__ == "__main__":
