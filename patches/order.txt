@@ -123,3 +123,4 @@ picture-skip-short-queue.patch
 stop-compilers.patch
 mip-addresses.patch
 disc-beside.patch
+auto-compiling.patch

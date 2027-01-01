@@ -449,6 +449,13 @@ directory has the same shape as the real one.
   - The program compiles. `tests/windows_folder.py` uses the window as a player
     would, on GitHub's Windows machine; that has not run yet for this game. Not
     seen on a player's PC.
+- **Auto for the resolution waits for the compiler**
+  ([auto-compiling.patch](../patches/auto-compiling.patch), from my TOCA Race
+  Driver 3 port, `61414bf`, by way of WRC II Extreme). While vector programs are
+  compiled, the game is slow. Auto took that for a slow graphics card, went from
+  2x to 1x and stayed there until the game was closed. Such pictures no longer
+  count. `ps2autoscaletest` checks the rule without a game. Its limit, 200 slow
+  calls a picture, was measured in TOCA Race Driver 3 only; not seen in this game.
 - The fix for dark shapes on the road that other ports needed (`ERCPR`) is not
   taken: the boot program does not contain that instruction.
 

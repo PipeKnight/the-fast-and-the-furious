@@ -7,7 +7,7 @@ Still to check with the real disc:
 - [ ] The first race to its end: sound and memory card as in 1.0.3.
 - [ ] The finished AppImage over a folder of 1.0.3: memory card, keys and quick saves stay the same.
 - [ ] The finished Windows EXE under Wine: the start window takes the real disc and refuses two other games and a file that is no disc; then the whole setup in a folder with an odd name.
-- [ ] On a computer with a graphics card: films, an old quick save, driving, nitrous, pause and the saved profile in a window.
+- [ ] On a computer with a graphics card: films, an old quick save, driving, nitrous, pause and the saved profile in a window; Auto stays at 2x while programs are compiled.
 
 Without the disc:
 
@@ -23,6 +23,7 @@ New on Windows: a **start window** for the disc image and the most important set
 
 - **Windows: a start window.** Start the program without options, and it asks for the disc image, window or full screen, resolution, VSync, controls and Direct3D 12 or Vulkan. It remembers your choices. "As set in the F1 menu" leaves a setting to the game's own menu. Switched off, the window comes back when you hold Ctrl at the start, or with `--settings`. Starts from RecompLauncher and with options on the command line stay as they were.
 - **Less stutter in places that you reach for the first time.** The setup now prepares the vector programs of the whole game, about 300 instead of 103, not only those of the first race. It takes some minutes longer.
+- **Auto for the resolution no longer drops to 1x just because the game is compiling something.** It took that for a slow graphics card and stayed at 1x until you closed the game. Auto is in the new start window; elsewhere it is `--scale auto`.
 - **A slow disk stops picture and sound less.** The ISO is now read beside the game and a little ahead of it, where the game reads on in a row, as in films. A hard disk that has to wake up can still hold the game once.
 - **The setup waits for slow computers.** It used to stop preparing after an hour and left the rest for the game, which could stutter then. Now it goes on as long as something moves, and shows how far it is.
 - **A setup that was closed while it prepared the vector programs keeps the finished ones** instead of beginning that step again.
@@ -68,6 +69,7 @@ When the computer stays too slow for three seconds, the game leaves out pictures
 - **A setup broken off in that step,** with the same build: it kept 242 finished programs, made the other 59, and the game was ready.
 - **The reading of the disc,** without the game: what the game gets, and when, is the same with a disc that answers late, also on a busy computer.
 - **The waiting for slow computers,** with a made-up game: one that needs 2.7 hours is waited for, and one that stands still is ended an hour after its last picture.
+- **Auto for the resolution,** only its rule, with made-up numbers; I have not seen it at work in this game.
 - **The start window,** on GitHub's Windows machine with a made-up game: the choices reach the game and are remembered, wrong files are refused, and it can be switched off and brought back.
 
 I have not tried to update an existing installation on Windows, and nobody has tried this version on a real Windows PC or a Mac yet.
