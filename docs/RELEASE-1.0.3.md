@@ -1,5 +1,3 @@
-Draft, not released.
-
 New in the F1 menu: **Display settings** with window size, VSync and less input lag.
 
 ### Changes since 1.0.2
@@ -50,7 +48,13 @@ When the computer stays too slow for three seconds, the game leaves out pictures
 - **The page "Display settings"** in the first race, with real keys, in a window on an NVIDIA card with Vulkan under Linux: window size, VSync, less input lag and the speed display work at once and are still set at the next start. Quick save, quick load and full screen work after that. Options given at the start win over the menu, and the page shows them as locked.
 - **Less input lag on a computer that is too slow:** the game still leaves out pictures there to keep its speed. How much sooner a press shows I have not measured in this game.
 - **The textures far away:** I compared 216 pictures up to the finish of the first race with the previous build, drawn by the processor. 69 differ, and I looked at the six that differ most. I had no pictures of a real console to compare them with.
+- **The finished Windows program under Wine with the real disc:** I broke its setup off after 16 minutes in a folder named `Games [1] José Ł Ж` and deleted its temporary files. 1.0.2 could not go on after that; 1.0.3 does, and the game starts. The program refuses two other games and a file that is no disc.
+- **The update from 1.0.2,** with the Linux AppImage over a folder that a trial build of 1.0.2 had set up: memory card, keys and quick save stayed as they were, byte for byte. In its window on the NVIDIA card an old quick save loads, the car drives, nitrous and the pause menu work, and the profile loads from the memory card.
+- **Closing the game while it compiles,** on Linux: no compiler is left. With 1.0.2 all three went on.
+- **The first race to its end:** sound and memory card are the same as in 1.0.2, byte for byte.
 - **On GitHub's machines,** without the game: a setup that is broken off twice in a folder with brackets goes on with the finished Windows program, and the compilers end with the program on Linux and macOS.
+
+I have not tried to update an existing installation on Windows, and nobody has tried this version on a real Windows PC or a Mac yet.
 
 ### Known limits
 

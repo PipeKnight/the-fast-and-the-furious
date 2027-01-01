@@ -401,7 +401,30 @@ directory has the same shape as the real one.
 
 **Launcher profile.** See [LAUNCHER.md](LAUNCHER.md).
 
-**For version 1.0.3,** 31 December, not released:
+**Version 1.0.3** (`7edec6e`, 31 December,
+[run 52980078454](https://github.com/PipeKnight/the-fast-and-the-furious/actions/runs/52980078454)).
+The finished, signed files were tested with the real disc before publication:
+
+- Linux, update: the AppImage over a folder that a trial build of 1.0.2 had set
+  up. The setup was broken off after 16 minutes, left no process behind and went
+  on at the next start. Memory card, keys and quick save stayed the same, byte for
+  byte. A folder set up by the published 1.0.2 was not tried.
+- Windows, under Wine: the EXE recognises the disc and refuses two other games
+  and a file that is no disc. Its whole setup in `Games [1] José Ł Ж`, broken off
+  after 16 minutes, with its temporary folder deleted, goes on and ends; 1.0.2
+  stopped there with "cmake ended with code 1". 472 MB are left after the
+  clean-up, a second setup finds the game ready, and the game starts.
+- Closing the window, or killing the game, while three compilers work: none is
+  left a second later. With 1.0.2 all three went on. On Linux.
+- The first race from power-on to the saved result: sound and memory card are the
+  same as in 1.0.2, byte for byte.
+- In a window on an NVIDIA card with Vulkan: a quick save of an earlier version
+  loads, the car drives, nitrous and pause work, and the saved profile loads.
+  The mipmap test agrees with the software renderer on that card.
+- Not run: an update of an existing installation on Windows, a real Windows PC
+  and a Mac.
+
+What is new in it, tested with earlier builds of this version:
 
 - F1 has the page "Display settings" of my Battle Gear 3 port
   ([f1-display-settings.patch](../patches/f1-display-settings.patch)). Seen in
@@ -433,8 +456,7 @@ directory has the same shape as the real one.
 - When the game is closed, the compilers of late vector programs end with it, on
   Linux and macOS as well, and a game that is waiting for one closes at once
   ([stop-compilers.patch](../patches/stop-compilers.patch), from my WRC II Extreme
-  port). `ps2exitcompilerstest` checks it without a game. In this game I have not
-  tried it while a compiler was at work.
+  port). `ps2exitcompilerstest` checks it without a game.
 - A clean-up that was ended by force no longer leaves a temporary folder behind.
 - Not run: the page on real Windows, on a Mac and on a screen that offers Mailbox;
   how much less input lag there is in this game.
