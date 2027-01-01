@@ -431,6 +431,14 @@ directory has the same shape as the real one.
     the memory card included. In a window at normal speed the films stood still
     for 13.4 seconds in 135 instead of 32.5.
   - Not tried with a real hard disk, on Windows or on macOS.
+- **The setup gives a slow computer the time it needs.** Before, it ended the
+  unseen first race after an hour in all, whether it moved or not, and the
+  missing vector programs were compiled while playing. Now only an hour without
+  a new picture, program or log line ends it. It also says how far it is:
+  programs first, then pictures of the race. Parts of the code are from my Kaido
+  Battle 2 port. Tested with a made-up game and a made-up clock: a race of 2.7
+  hours passes, one that stands still ends an hour after its last picture.
+  - **Open before a release:** a real setup with the real disc.
 - The fix for dark shapes on the road that other ports needed (`ERCPR`) is not
   taken: the boot program does not contain that instruction.
 

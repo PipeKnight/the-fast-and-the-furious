@@ -505,5 +505,107 @@ class Routines(unittest.TestCase):
             self.assertEqual(list(vectors.modules(data + bytes(4) + load + bytes(3000))), [(0, bytes(code))])
 
 
+class SlowSetup(unittest.TestCase):
+    """The unseen race on a made-up computer: one picture every 100 seconds, and no clock that really runs."""
+
+    def prepare(self, pictures):
+        clock = [0.0]
+
+        class Part:
+            def __init__(self, command, stream):
+                self.stream, self.returncode, self.seconds, self.began = stream, None, 0, clock[0]
+                self.folder = Path(command[command.index("--frames-dir") + 1]) if "--frames-dir" in command else None
+                self.race = "--frames" in command and command[command.index("--frames") + 1] != "1"
+                self.end = desktop.ROUTES["prepare"] // 100 * 100 if self.race else 1
+
+            def poll(self):
+                return self.returncode
+
+            def wait(self, timeout=None):
+                until = clock[0] + (timeout or 1e9)
+                while self.returncode is None:
+                    if clock[0] >= until:
+                        raise subprocess.TimeoutExpired("game", timeout)
+                    clock[0] += 1
+                    self.seconds += 1
+                    if self.race and self.folder and self.seconds % 100 == 0 and self.seconds // 100 <= pictures:
+                        (self.folder / f"frame_{self.seconds:06}.ppm").write_bytes(b"P6")
+                    if self.seconds >= self.end and (pictures * 100 >= self.end or not self.race):
+                        said = "2 new vector programs compiled in 1.0 s (2 with" if self.race else "loaded 2 compiled vector programs from x"
+                        frames = desktop.ROUTES["prepare"] if self.race else 1
+                        self.stream.write(f"[vu] {said}\nstopped after {frames} frames\nframe limit reached\n".encode())
+                        self.stream.flush()
+                        self.returncode = 0
+                return self.returncode
+
+        @contextlib.contextmanager
+        def started(command, **options):
+            yield Part(command, options["stdout"])
+
+        said = io.StringIO()
+        with tempfile.TemporaryDirectory() as folder, contextlib.redirect_stdout(said), \
+                unittest.mock.patch.object(desktop.together, "started", started), \
+                unittest.mock.patch.object(desktop.time, "monotonic", lambda: clock[0]), \
+                unittest.mock.patch.object(desktop, "environment", lambda *_: {}), \
+                unittest.mock.patch.object(desktop, "routine_images", lambda _: [("b.bin", b"2")]), \
+                unittest.mock.patch.object(desktop.vectors, "images", lambda _: [("a.bin", b"1")]):
+            slot = Path(folder)
+            (slot / "game").write_bytes(b"made up")
+            try:
+                desktop.warm(slot, ["game"], "clang", slot / "game")
+                ended = True
+            except subprocess.TimeoutExpired:
+                ended = False
+        return ended, clock[0], said.getvalue()
+
+    def test_pictures_count_as_progress(self):
+        ended, seconds, said = self.prepare(pictures=97)
+        self.assertTrue(ended)
+        self.assertGreater(seconds, 2 * 3600)
+        self.assertIn("2 vector programs ready", said)
+        self.assertIn("picture 9000 of 9700", said)
+
+    def test_a_game_that_stands_still_ends_an_hour_after_its_last_picture(self):
+        ended, seconds, _ = self.prepare(pictures=50)
+        self.assertFalse(ended)
+        self.assertTrue(5000 + 3600 <= seconds <= 5000 + 3610, seconds)
+
+    def test_programs_and_log_lines_count_as_progress(self):
+        for sign in ("log", "program"):
+            clock, left = [0.0], [4]
+
+            class Part:
+                returncode = None
+
+                def poll(self):
+                    return self.returncode
+
+                def wait(self, timeout=None):
+                    clock[0] += timeout
+                    if clock[0] >= left[0] * 3000:
+                        self.returncode = 0
+                        return 0
+                    raise subprocess.TimeoutExpired("game", timeout)
+
+            with tempfile.TemporaryFile() as stream, unittest.mock.patch.object(desktop.time, "monotonic", lambda: clock[0]), \
+                    unittest.mock.patch.object(desktop.together, "started", lambda *_, **__: contextlib.nullcontext(Part())):
+                def look():
+                    step = int(clock[0] // 3000)
+                    if sign == "log":
+                        stream.truncate(step)
+                    return step if sign == "program" else 0
+                desktop.watch(["game"], {}, stream, look)
+            self.assertEqual(clock[0], 12000)
+
+    def test_finished_programs_are_counted(self):
+        with tempfile.TemporaryDirectory() as folder:
+            work = Path(folder) / "work-1/src"
+            work.mkdir(parents=True)
+            for name, count in (("vu1_0", 3), ("vu1_1", 2)):
+                (work / f"{name}.cpp").write_text("void x(Vu0Regs &r, std::uint8_t *mem) {\n" * count)
+            (work / "vu1_0.o").write_bytes(b"")  # the second file is still being compiled
+            self.assertEqual(desktop.programs_made(Path(folder), "[vu] 9 new vector programs compiled in 1.0 s (7 with", {}), 10)
+
+
 if __name__ == "__main__":
     unittest.main()

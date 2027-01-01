@@ -3,7 +3,7 @@
 The first start (or --prepare) translates and compiles the game, then plays the first race unseen so that every vector program is
 compiled before the player needs it. Later starts verify the files and go straight to the game."""
 import argparse
-from contextlib import contextmanager
+from contextlib import contextmanager, suppress
 import hashlib
 import json
 import os
@@ -36,6 +36,7 @@ RUNNER = "build/ps2run" + EXE
 PAD_LIST = ROOT / "third_party/gamecontrollerdb/gamecontrollerdb.txt"  # button layouts of controllers that SDL does not know
 
 
+QUIET = 5  # seconds without news before the setup reports the next step that is done
 NEED_TOOLS = 8  # exit code for the Windows program: bring back the tools that tidy.py took away, then start me again
 
 
@@ -182,12 +183,56 @@ def routine_images(program):
         yield f"{address:x}_{ROUTINE_START:04X}.bin", bytes(image)
 
 
+def watch(command, env, stream, look, timeout=3600):
+    """together.run() that calls look() once a second while the program runs. A slow computer may take as long as it needs: only `timeout` seconds
+    without any sign of life, which is a new answer of look() or a new line in the log, end the program."""
+    with together.started(command, env=env, stdout=stream, stderr=subprocess.STDOUT) as part:
+        seen, since = None, time.monotonic()
+        while True:
+            try:
+                status = part.wait(1)
+                break
+            except subprocess.TimeoutExpired:
+                pass
+            now = look(), os.fstat(stream.fileno()).st_size
+            if now != seen:
+                seen, since = now, time.monotonic()
+            elif time.monotonic() - since > timeout:
+                raise subprocess.TimeoutExpired(command, timeout)
+    if status:
+        raise subprocess.CalledProcessError(status, command[0])
+
+
+def picture_reached(folder):
+    """How far an unseen race is: the number of the last picture that the game wrote. The ones before it are deleted."""
+    done = sorted((int(re.sub(r"\D", "", file.stem)), file) for file in folder.glob("*.ppm"))
+    for _, file in done[:-1]:  # the last one can still be open
+        with suppress(OSError):
+            file.unlink()
+    return done[-1][0] if done else 0
+
+
+def programs_made(vu, text, known):
+    """Vector programs finished so far: those of the finished libraries, which the log names, and those in the files compiled for the next one.
+    known keeps what was counted: each file is opened once only, because Windows cannot delete a file that somebody reads."""
+    made = sum(int(n) for n in re.findall(r" new vector programs compiled in [\d.]+ s \((\d+) with", text))
+    for file in vu.glob("work-*/src/vu1_*.o"):
+        try:
+            if file not in known:
+                known[file] = file.with_suffix(".cpp").read_text(errors="replace").count("(Vu0Regs &r, std::uint8_t *mem) {\n")
+            made += known[file]
+        except OSError:  # the library is finished and its folder just goes away
+            pass
+    return made
+
+
 def warm(slot, command, compiler, program):
     """Compile the vector programs. The software renderer draws only now and then, so no graphics card is needed."""
     (slot / "vu").mkdir(exist_ok=True)
     env = environment(slot, compiler, "software")
     env.update(PS2_TEST_DRAW_EVERY="1000", PS2_VU_LIVE_PRIORITY="normal", PS2_VU_LIVE_JOBS=str(min(4, max(2, compile_jobs() - 1))))
-    asked = programs = before = 0
+    asked = programs = before = shown = total = reached = 0
+    known, news = {}, time.monotonic()
     for part, name, frames in ((0.75, "prepare", ROUTES["prepare"]), (0.98, "reload", 1)):
         progress(part, "Checking the vector programs" if name == "reload" else "Preparing the vector programs")
         presses = []
@@ -200,15 +245,30 @@ def warm(slot, command, compiler, program):
                 env["PS2_VU_PREPARE"] = str(Path(temp) / "routines")
                 Path(env["PS2_VU_PREPARE"]).mkdir()
                 game = program.read_bytes()
-                for file, image in (*vectors.images(game), *routine_images(game)):
+                for total, (file, image) in enumerate((*vectors.images(game), *routine_images(game)), 1):
                     (Path(temp) / "routines" / file).write_bytes(image)
             else:
                 env.pop("PS2_VU_PREPARE", None)
             log = slot / f"warm-{name}.log"
+
+            def look():  # minutes pass here on a slow computer; without a sign of life they look like a hang, to the player and to watch()
+                nonlocal shown, reached, news
+                if name not in ROUTES:
+                    return 0
+                text = log.read_text(errors="replace")
+                old = re.search(r"\] loaded (\d+) compiled vector programs from ", text)  # of an interrupted setup
+                made = max(shown, min(programs_made(slot / "vu", text, known) + (int(old[1]) if old else 0), total))  # a library is uncounted for a moment
+                picture = max(reached, picture_reached(Path(temp)))
+                if made > shown or picture > reached and time.monotonic() - news >= QUIET:  # the race goes on when all programs are ready
+                    progress(0.75 + 0.11 * made / max(total, 1) + 0.11 * picture / frames,
+                             f"Preparing the vector programs, {made} of {total}" if made > shown else f"Playing the first race unseen, picture {picture} of {frames}")
+                    news = time.monotonic()
+                shown, reached = made, picture
+                return made, picture
             with log.open("wb") as stream:
-                together.run([*command, "--game-dir", temp, "--quick-dir", temp, "--no-record", "--misses", Path(temp) / "misses.txt",
-                              "--memcard", str(Path(temp) / "card.ps2"), "--rtc", "1798070400",  # one fixed clock for every setup
-                              "--frames", str(frames), *presses], env=env, stdout=stream, stderr=subprocess.STDOUT, timeout=3600)
+                watch([*command, "--game-dir", temp, "--quick-dir", temp, "--no-record", "--misses", Path(temp) / "misses.txt",
+                       "--memcard", str(Path(temp) / "card.ps2"), "--rtc", "1798070400",  # one fixed clock for every setup
+                       "--frames", str(frames), *(["--frames-dir", temp, "--frame-every", "100"] if name in ROUTES else []), *presses], env, stream, look)
             missed = (Path(temp) / "misses.txt").exists()
         text = log.read_text(errors="replace")
         if missed or f"stopped after {frames} frames" not in text or "frame limit reached" not in text:
@@ -249,7 +309,7 @@ def warm_or_say(slot, command, compiler, program):
     except (RuntimeError, OSError, subprocess.SubprocessError) as error:
         if not starts(slot, command, compiler):
             raise
-        why = "it took too long" if isinstance(error, subprocess.TimeoutExpired) else error
+        why = "nothing moved for an hour" if isinstance(error, subprocess.TimeoutExpired) else error
         print(f"The vector programs were not all prepared: {why}. The game compiles the rest while you play and can stutter then", flush=True)
 
 
