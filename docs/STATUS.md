@@ -15,10 +15,22 @@ image SHA-256 `8b2e207f322c85b0425e35ee6781c38d6ab30b1f28e3205e65f2181d9c5cce3a`
   points to replacement files added at the end of `ARCHIVE.AR`; the English
   one keeps offsets in ascending order below that point.
 - No file is empty or cut off. `ARCHIVE.AR` holds MPEG program streams and one
-  zero-filled run above 200 KB (526,336 bytes). The US disc is reported with
-  1,130,576 sectors; the listed files do not explain the difference, so
-  padding is the likely reason. This has not been compared with an original
-  image.
+  zero-filled run above 200 KB (526,336 bytes).
+- Compared on 26 December 2026 with AntAir267's image of the US disc
+  (1,130,576 sectors, no added loader or `NORG_*` files, image SHA-256
+  `0a5d869d80b9ebf52067d607812d8da117aec7ca87f3c870f90f731824afa5cb`). That
+  image has not been checked against a disc database.
+  - Its 56 files fill only 528,186 sectors. Most of the rest is padding:
+    591,810 sectors of zeros before `ARCHIVE.AR`, which starts at sector
+    600,000, and 10,246 after it, zeros except for 14 bytes in the last one.
+  - `EDFILES.DAT` here equals its `CDFILES.DAT` (259,391 bytes, SHA-256
+    `fb5d1c50321db531a9a929b8b74726d52bb2452e98d653fb553fad54c75e9b68`).
+  - The first 1,065,634,216 bytes of `ARCHIVE.AR` here equal its whole
+    `ARCHIVE.AR` (SHA-256
+    `63d6c7dc65d46e0229d074508ef83e453a50aa09c31878c9f64a42a981deb114`);
+    9,832,776 bytes were added at the end.
+  - Changing `CDFILES.DAT` to `EDFILES.DAT` in its boot program gives exactly
+    `NORG_ENG.00`.
 
 `tools/disc.py` skips the loader and uses the English program by default.
 
