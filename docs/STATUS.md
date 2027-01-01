@@ -415,19 +415,21 @@ directory has the same shape as the real one.
 - **A setup that stopped in that step keeps what is finished.** Until now it
   threw all its vector programs away and began that step again.
 - **The disc image is read beside the game and up to 4 MB ahead**
-  ([disc-beside.patch](../patches/disc-beside.patch), from my Rumble Racing and
-  Kaido Battle 2 ports). Before, picture and sound stood still at every slow
-  read. The game still waits for bytes that are missing, so it sees exactly what
-  it saw before. An earlier form of mine let it go on without them; films of
-  other games hung for good with that, and it was never released.
-  - Without a window, every tenth read 0.4 seconds slower: 7,200 frames of the
-    films from power-on have the same cycles, pictures, sound and saved state as
-    with the old way and a quick disc. The same for the whole first race,
-    10,480 frames, with every 20th read slower, the memory card included.
-  - In a window at normal speed, films from power-on, 135 seconds, every tenth
-    read 0.4 seconds slower: the game stood still for 13.4 seconds in all
-    instead of 32.5. With a stop of 1.5 seconds at every 200th read it got to
-    the title screen and beyond as well, and stood still for up to 1.5 seconds.
+  ([disc-beside.patch](../patches/disc-beside.patch), from my engine ps2nr,
+  commit dfd8b2b). Before, picture and sound stood still at every slow read. The
+  game still waits for bytes that are missing, so it sees exactly what it saw
+  before.
+  - This form: its own test without game data passes on Linux, plain and as on a
+    busy computer.
+  - **Open before a release:** the two runs below with the real disc have to be
+    repeated with this form.
+  - The form that I had before it, from my Rumble Racing and Kaido Battle 2
+    ports, never released here. Without a window, every tenth read 0.4 seconds
+    slower: 7,200 frames of the films from power-on had the same cycles,
+    pictures, sound and saved state as with the old way and a quick disc. The
+    same for the whole first race, 10,480 frames, with every 20th read slower,
+    the memory card included. In a window at normal speed the films stood still
+    for 13.4 seconds in 135 instead of 32.5.
   - Not tried with a real hard disk, on Windows or on macOS.
 - The fix for dark shapes on the road that other ports needed (`ERCPR`) is not
   taken: the boot program does not contain that instruction.
