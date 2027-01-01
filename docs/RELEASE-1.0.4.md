@@ -2,16 +2,9 @@
 
 Still to check with the real disc:
 
-- [ ] Films from power-on and the whole first race with a disc made slow, against the old way of reading: same pictures, sound, memory card and state. Done only with an earlier form of the reader.
-- [ ] A whole setup: it shows "Preparing the vector programs, N of M" and "Playing the first race unseen, picture N of 9700", ends with 301 vector programs ready and leaves no pictures behind. Broken off in that step, it goes on.
-- [ ] The first race to its end: sound and memory card as in 1.0.3.
 - [ ] The finished AppImage over a folder of 1.0.3: memory card, keys and quick saves stay the same.
 - [ ] The finished Windows EXE under Wine: the start window takes the real disc and refuses two other games and a file that is no disc; then the whole setup in a folder with an odd name.
 - [ ] On a computer with a graphics card: films, an old quick save, driving, nitrous, pause and the saved profile in a window; Auto stays at 2x while programs are compiled.
-
-Without the disc:
-
-- [ ] The start window's own test on GitHub's Windows machine. "What I tested" names it already, but it has not run yet.
 
 Also before the release: the link "What is new" in the README, and the files of the signed build on GitHub.
 
@@ -65,9 +58,9 @@ When the computer stays too slow for three seconds, the game leaves out pictures
 
 ### What I tested
 
-- **The vector programs,** with a real setup on Linux from an earlier build of this version: 301 were ready, and all 95 that the first race starts were among them. I have not seen a scene that uses the ones that were missing before.
-- **A setup broken off in that step,** with the same build: it kept 242 finished programs, made the other 59, and the game was ready.
-- **The reading of the disc,** without the game: what the game gets, and when, is the same with a disc that answers late, also on a busy computer.
+- **A whole setup with the real disc on Linux.** I ended it in the middle of the vector programs. At the next start it kept the 290 finished ones, made the last 11 and was ready. All 95 programs that the first race starts are among them. I have not seen a scene that uses the ones that were missing before.
+- **The reading of the disc,** with the real disc made slow: the films from power-on and the whole first race, to the saved result. The 63 pictures I compared, sound, memory card and the state of the game are the same as before, byte for byte.
+- **The first race against 1.0.3:** the 27 pictures I compared, sound and memory card are the same.
 - **The waiting for slow computers,** with a made-up game: one that needs 2.7 hours is waited for, and one that stands still is ended an hour after its last picture.
 - **Auto for the resolution,** only its rule, with made-up numbers; I have not seen it at work in this game.
 - **The start window,** on GitHub's Windows machine with a made-up game: the choices reach the game and are remembered, wrong files are refused, and it can be switched off and brought back.

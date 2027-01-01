@@ -419,17 +419,16 @@ directory has the same shape as the real one.
   commit dfd8b2b). Before, picture and sound stood still at every slow read. The
   game still waits for bytes that are missing, so it sees exactly what it saw
   before.
-  - This form: its own test without game data passes on Linux, plain and as on a
-    busy computer.
-  - **Open before a release:** the two runs below with the real disc have to be
-    repeated with this form.
-  - The form that I had before it, from my Rumble Racing and Kaido Battle 2
-    ports, never released here. Without a window, every tenth read 0.4 seconds
-    slower: 7,200 frames of the films from power-on had the same cycles,
-    pictures, sound and saved state as with the old way and a quick disc. The
-    same for the whole first race, 10,480 frames, with every 20th read slower,
-    the memory card included. In a window at normal speed the films stood still
-    for 13.4 seconds in 135 instead of 32.5.
+  - With the real disc, without a window, drawn by the processor, 2 January: the
+    films from power-on, 7,200 frames, with every tenth read 0.4 seconds slower,
+    and the whole first race to the saved result, 10,480 frames, with every 20th
+    read slower. Cycles, 63 pictures, sound, memory card and saved state are the
+    same as with the old way of reading and a quick disc. The race ran in two
+    halves with a saved state between them.
+  - Its own test without game data passes on Windows, Linux and macOS.
+  - How much less the game stands still in a window was measured only with an
+    earlier form, never released: 13.4 seconds in 135 instead of 32.5, films with
+    every tenth read 0.4 seconds slower.
   - Not tried with a real hard disk, on Windows or on macOS.
 - **The setup gives a slow computer the time it needs.** Before, it ended the
   unseen first race after an hour in all, whether it moved or not, and the
@@ -438,7 +437,10 @@ directory has the same shape as the real one.
   programs first, then pictures of the race. Parts of the code are from my Kaido
   Battle 2 port. Tested with a made-up game and a made-up clock: a race of 2.7
   hours passes, one that stands still ends an hour after its last picture.
-  - **Open before a release:** a real setup with the real disc.
+  - A real setup with the real disc on Linux, 2 January: it was ended from outside
+    after 290 vector programs, went on at the next start, made the last 11 and
+    said "301 vector programs ready". The steps were shown all the time, and no
+    pictures were left. It counts to 306, because five places hold no program.
 - **A start window on Windows** (`packaging/StartWindow.cs` and its test from my
   WRC II Extreme port, `7babe47`, the window unchanged). Started without options,
   the program asks for the disc image, full screen, resolution, VSync, controls
@@ -447,8 +449,8 @@ directory has the same shape as the real one.
   choice for 16:9, because the game has none, and the window says so. Full screen
   is not kept by the F1 menu, so "Window" there means a window.
   - The program compiles. `tests/windows_folder.py` uses the window as a player
-    would, on GitHub's Windows machine; that has not run yet for this game. Not
-    seen on a player's PC.
+    would, on GitHub's Windows machine, and passes there (`7bb6719`). Not seen on
+    a player's PC.
 - **Auto for the resolution waits for the compiler**
   ([auto-compiling.patch](../patches/auto-compiling.patch), from my TOCA Race
   Driver 3 port, `61414bf`, by way of WRC II Extreme). While vector programs are
@@ -456,6 +458,8 @@ directory has the same shape as the real one.
   2x to 1x and stayed there until the game was closed. Such pictures no longer
   count. `ps2autoscaletest` checks the rule without a game. Its limit, 200 slow
   calls a picture, was measured in TOCA Race Driver 3 only; not seen in this game.
+- **The first race against 1.0.3,** with the finished 1.0.3 and a build of
+  `7bb6719`, 2 January: cycles, 27 pictures, sound and memory card are the same.
 - The fix for dark shapes on the road that other ports needed (`ERCPR`) is not
   taken: the boot program does not contain that instruction.
 
