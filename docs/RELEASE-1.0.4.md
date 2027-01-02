@@ -3,8 +3,7 @@
 Still to check with the real disc:
 
 - [ ] The finished AppImage over a folder of 1.0.3: memory card, keys and quick saves stay the same.
-- [ ] The finished Windows EXE under Wine: the start window takes the real disc and refuses two other games and a file that is no disc; then the whole setup in a folder with an odd name.
-- [ ] On a computer with a graphics card: films, an old quick save, driving, nitrous, pause and the saved profile in a window; Auto stays at 2x while programs are compiled.
+- [ ] On a computer with a graphics card, with `tests/card_look.py`: the setup of the finished Windows EXE with the real disc, then films, an old quick save, driving, nitrous and pause in a window; Auto stays at 2x while programs are compiled.
 
 Also before the release: the link "What is new" in the README, and the files of the signed build on GitHub.
 
@@ -65,7 +64,7 @@ When the computer stays too slow for three seconds, the game leaves out pictures
 - **Auto for the resolution,** only its rule, with made-up numbers; I have not seen it at work in this game.
 - **The start window,** on GitHub's Windows machine with a made-up game: the choices reach the game and are remembered, wrong files are refused, and it can be switched off and brought back.
 
-I have not tried to update an existing installation on Windows, and nobody has tried this version on a real Windows PC or a Mac yet.
+**Not tried on Windows: this version with the real disc.** The Windows program was checked on GitHub's machine only, which has no disc: it refuses a wrong image, and its tools translate, compile and run a small made-up program. The setup with the real disc ran on Linux only. I have not tried to update an existing installation on Windows, and nobody has tried this version on a real Windows PC or a Mac yet.
 
 ### Known limits
 
