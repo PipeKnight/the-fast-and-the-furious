@@ -401,7 +401,7 @@ directory has the same shape as the real one.
 
 **Launcher profile.** See [LAUNCHER.md](LAUNCHER.md).
 
-**For version 1.0.4,** 1 January, not released:
+**For version 1.0.4,** 1 and 2 January, not published yet:
 
 - **The setup prepares the vector programs of the whole game,** not only those of
   its one race. `tools/vectors.py` (from my WRC 1 port, with three more rules)

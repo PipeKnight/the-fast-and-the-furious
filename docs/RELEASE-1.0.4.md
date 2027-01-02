@@ -1,14 +1,3 @@
-**Draft, not released.** Delete this block before the release, and move what was checked to "What I tested".
-
-Still to check with the real disc:
-
-- [ ] The finished AppImage over a folder of 1.0.3: memory card, keys and quick saves stay the same.
-- [ ] On a computer with a graphics card, with `tests/card_look.py`: the setup of the finished Windows EXE with the real disc, then films, an old quick save, driving, nitrous and pause in a window; Auto stays at 2x while programs are compiled.
-
-Also before the release: the link "What is new" in the README, and the files of the signed build on GitHub.
-
----
-
 New on Windows: a **start window** for the disc image and the most important settings.
 
 ### Changes since 1.0.3
