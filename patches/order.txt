@@ -125,3 +125,7 @@ mip-addresses.patch
 disc-beside.patch
 auto-compiling.patch
 strict-vsync.patch
+test-driver.patch
+test-driver-pad2.patch
+test-driver-more.patch
+screen-awake.patch

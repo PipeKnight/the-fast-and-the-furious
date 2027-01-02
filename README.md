@@ -135,6 +135,10 @@ captures stay in `local/` and out of Git.
   exoteric33, Stilgear and AsuraSerph; each file names its commits.
   `programs-later.patch` follows exoteric33's way to keep the window answering
   while graphics programs are built (`3f20af64`, `38160817`, MIT).
+  `strict-vsync.patch` and `screen-awake.patch` are from ps2nr, my own engine, the first
+  with one line put right. `test-driver.patch` is from my Enthusia port and
+  `test-driver-pad2.patch` from Rumble Racing; they and `test-driver-more.patch` let a
+  test lead the game and do nothing in play.
   `auto-compiling.patch` is from my TOCA Race Driver 3 port (`61414bf`) by way of
   my WRC II Extreme port.
   `alarm-cancel.patch` follows a finding and its correction by João Alano in

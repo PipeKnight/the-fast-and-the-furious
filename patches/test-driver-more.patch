@@ -1,0 +1,23 @@
+diff --git a/runtime/src/system.cpp b/runtime/src/system.cpp
+index 39c6910..8f8e0b5 100644
+--- a/runtime/src/system.cpp
++++ b/runtime/src/system.cpp
+@@ -188,6 +188,18 @@ void drive_pad() {
+         if (command == 'R') {
+             good = std::fread(words, sizeof words, 1, in) == 1 && words[0] < kRamSize && words[1] <= kRamSize - words[0] &&
+                    std::fwrite(g_ram + words[0], 1, words[1], out) == words[1] && std::fflush(out) == 0;
++        } else if (command == 'W') {  // <u32 address> <u32 bytes> and the bytes: guest memory, for tests that open what a player has to earn first
++            good = std::fread(words, sizeof words, 1, in) == 1 && words[0] < kRamSize && words[1] <= kRamSize - words[0] &&
++                   std::fread(g_ram + words[0], 1, words[1], in) == words[1];
++        } else if (command == 'S') {  // <u16 length> and a path: a saved state of the next frame
++            std::uint16_t length = 0;
++            good = std::fread(&length, sizeof length, 1, in) == 1;
++            std::string path(length, '\0');
++            good = good && std::fread(path.data(), 1, length, in) == length;
++            if (good) g_options.save_state_path = path, g_options.save_state_frame = g_frames + 1;
++        } else if (command == 'E') {  // <u32 frames>: the run ends after so many more
++            good = std::fread(words, 4, 1, in) == 1;
++            if (good) g_options.max_frames = g_frames + words[0];
+         } else if (command == 'H') {  // the second controller for this frame, in the form of 'G'; the first one plugs it in
+             good = std::fread(words, 4, 1, in) == 1;
+             if (!good) break;

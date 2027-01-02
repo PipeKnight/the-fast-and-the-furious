@@ -401,6 +401,29 @@ directory has the same shape as the real one.
 
 **Launcher profile.** See [LAUNCHER.md](LAUNCHER.md).
 
+**Version after 1.0.4, in work** (2 January). None of it has run in a window yet.
+
+- **Strict VSync** ([strict-vsync.patch](../patches/strict-vsync.patch), from
+  ps2nr). "On" shows the newest picture at the next turn of the screen where the
+  system can do that. *Strict* lets every picture wait its turn, for a system that
+  tears all the same. F1 offers it only where the two differ; in `keys.ini` it is
+  `vsync = strict`. `--vsync on`, the start window and the launcher have always
+  meant the strict way. Against ps2nr's patch one line is put right: with
+  `vsync = off` the log said that the setting was ignored, although it worked.
+- **The screen may sleep** while the window is minimized, and when the quick menu
+  has been open for five minutes without any input
+  ([screen-awake.patch](../patches/screen-awake.patch), from ps2nr).
+- **The setup on Linux waits 15 minutes for the system's compiler,** and a compiler
+  that is only slow no longer counts as missing. Two tests without a disc.
+- **A test can lead the game** picture by picture and with two controllers
+  (`test-driver*.patch`), to look at every menu and race.
+- **Loops that can only end through a comparison of floating point numbers** were
+  searched for in the game program, because one of them held another of my ports
+  for ever. Of 7,281 loops, 32 are of this kind. They count up or down in steps
+  far larger than a rounding error, except one (`2FD2E0`) that halves a distance
+  and ends within 1.0 of its aim. None waits for two results to be equal. This was
+  read, not played.
+
 **For version 1.0.4,** 1 and 2 January, not published yet:
 
 - **The setup prepares the vector programs of the whole game,** not only those of
