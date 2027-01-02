@@ -48,6 +48,7 @@ When the computer stays too slow for three seconds, the game leaves out pictures
 
 - **A whole setup with the real disc on Linux.** I ended it in the middle of the vector programs. At the next start it kept the 290 finished ones, made the last 11 and was ready. All 95 programs that the first race starts are among them. I have not seen a scene that uses the ones that were missing before.
 - **The reading of the disc,** with the real disc made slow: the films from power-on and the whole first race, to the saved result. The 63 pictures I compared, sound, memory card and the state of the game are the same as before, byte for byte.
+- **The update from 1.0.3,** with the finished Linux AppImage over a folder that 1.0.3 had set up: memory card, keys and quick saves stayed as they were, byte for byte, and the game starts. That computer has no graphics card, so I did not see it in a window there.
 - **The first race against 1.0.3:** the 27 pictures I compared, sound and memory card are the same.
 - **The waiting for slow computers,** with a made-up game: one that needs 2.7 hours is waited for, and one that stands still is ended an hour after its last picture.
 - **Auto for the resolution,** only its rule, with made-up numbers; I have not seen it at work in this game.
@@ -66,6 +67,7 @@ When the computer stays too slow for three seconds, the game leaves out pictures
 - Should the game start a vector program that my search did not find, it is compiled while you play and can stutter once.
 - A hard disk that has to wake up can still hold the game once, and so can any read that takes longer than the game is ahead.
 - The film before the race shows a faint grey strip below the picture while there are subtitles. I do not know yet whether the console shows it too.
+- On a very busy Linux computer the setup can take the system's own compiler for missing and download its build tools for nothing, 320 MB and 1.5 GB in the data folder. The game works all the same.
 - The game has no 16:9 option of its own.
 
 If something goes wrong, open an issue with your system, your graphics card and the newest file from the `logs` folder. Please do not post disc data.

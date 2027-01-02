@@ -458,6 +458,15 @@ directory has the same shape as the real one.
   2x to 1x and stayed there until the game was closed. Such pictures no longer
   count. `ps2autoscaletest` checks the rule without a game. Its limit, 200 slow
   calls a picture, was measured in TOCA Race Driver 3 only; not seen in this game.
+- **The release AppImage of 1.0.4** (`e267673`) over a folder that 1.0.3 had set
+  up, 2 January, on a very busy computer without a graphics card: the setup was
+  ended from outside six times and went on each time, "301 vector programs
+  ready"; memory card, keys and quick saves stayed the same, byte for byte, also
+  after a start of 60 pictures. The build of 1.0.3 was removed.
+- **Not fixed in 1.0.4:** in one of those parts the tiny test program of
+  `tools/linux_tools.py` took longer than its two minutes. The setup then took
+  the system's compiler for missing and downloaded the build tools, which the
+  next part did not use and the clean-up did not remove.
 - **The first race against 1.0.3,** with the finished 1.0.3 and a build of
   `7bb6719`, 2 January: cycles, 27 pictures, sound and memory card are the same.
 - The fix for dark shapes on the road that other ports needed (`ERCPR`) is not

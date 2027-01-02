@@ -28,7 +28,7 @@ Checked items refer to runs described in STATUS.md.
 - [x] The release 1.0.3 AppImage over a folder of a 1.0.2 trial build, its setup broken off and continued; race and menus looked at in a window; sound of the first race as in 1.0.2; closing while compilers work
 - [x] The release 1.0.3 Windows EXE under Wine: whole setup with the real disc, broken off and continued, and clean-up in a folder with an odd name; wrong files refused
 - [x] 1.0.4 on Linux with the real disc: whole setup, broken off and continued; films and first race with a slowed disc; sound, pictures and memory card of the first race as in 1.0.3
-- [ ] The release 1.0.4 AppImage over a folder of 1.0.3: memory card, keys and quick saves stay the same
+- [x] The release 1.0.4 AppImage over a folder of 1.0.3, its setup broken off several times and continued: memory card, keys and quick saves stay the same, and the game starts; not looked at in a window on a graphics card
 - [ ] The release 1.0.4 Windows EXE on a PC with a graphics card, with `tests/card_look.py`: setup with the real disc, then films, an old quick save, driving, nitrous and pause in a window; Auto stays at 2x while programs are compiled
 - [ ] The start window of 1.0.4 on a player's own Windows PC
 - [ ] The page "Display settings" on a player's own Windows PC and on macOS
