@@ -149,5 +149,20 @@ class LinuxTools(unittest.TestCase):
         self.assertEqual(hashlib.sha256(text).hexdigest(), "a7ea2849bfd095b4a25325284b61c099595b786af9304a7ce6912371f45d32bc")
 
 
+@unittest.skipUnless(sys.platform == "linux", "Linux only")
+class SlowComputer(unittest.TestCase):
+    def missing(self, **run):
+        with mock.patch.object(tools.shutil, "which", lambda name: "/usr/bin/" + name), mock.patch.object(tools.subprocess, "run", **run):
+            return tools.system_tools()
+
+    def test_a_slow_compiler_is_not_a_missing_one(self):
+        self.assertEqual(self.missing(side_effect=tools.subprocess.TimeoutExpired("clang++", 900)), [])
+
+    def test_a_compiler_that_fails_lacks_something(self):
+        self.assertEqual(self.missing(return_value=mock.Mock(returncode=1)), ["the C++ and SDL2 development files"])
+        self.assertEqual(self.missing(side_effect=OSError("cannot start")), ["the C++ and SDL2 development files"])
+        self.assertEqual(self.missing(return_value=mock.Mock(returncode=0)), [])
+
+
 if __name__ == "__main__":
     unittest.main()

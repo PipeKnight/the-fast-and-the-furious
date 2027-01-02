@@ -56,7 +56,8 @@ take 1.5 GB there and change nothing in the system.
 - **Display settings** in F1, from 1.0.3 on: full screen, window size, VSync, less
   input lag and the pictures a second in a corner. A change counts at once and, but
   for full screen, is kept in `keys.ini`. With VSync off a picture does not wait for the screen, so it
-  may tear. *Less input lag* lets no picture wait to be drawn; it can cost speed
+  may tear. *Strict* is there where a system has two ways of waiting: take it if the
+  picture tears with VSync on, at the price of some more delay. *Less input lag* lets no picture wait to be drawn; it can cost speed
   on slow PCs. `--vsync on` or `off` at the start wins over the menu.
 - `--controls racing-triggers` puts accelerator and brake on the triggers and
   leaves the buttons free.
